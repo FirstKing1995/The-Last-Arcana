@@ -21,10 +21,12 @@ export function pecaURL(nome, corte) {
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img.atlas, x, y, w, hh, Math.round((c.width - w) / 2), 0, w, hh);
   return (urls[k] = c.toDataURL());
 }
-export const peca = (nome) => `<img class="px" alt="" src="${pecaURL(nome)}">`;
+// armas e relíquia têm versão grande (desenhos do Pedro) para a interface
+const GRANDE = { i_fio: 'fio', i_lanca: 'lanca', i_machado: 'machado', i_agulhas: 'agulhas', i_cinza: 'reliquia' };
+export const peca = (nome) => GRANDE[nome] ? `<img class="px" alt="" src="assets/ui/arma_${GRANDE[nome]}.webp">` : `<img class="px" alt="" src="${pecaURL(nome)}">`;
 export const cantos = '<i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>';
 
-const RETRATO = { Elion: ['m_elion_0', 40], Morren: ['m_morren_0', 50], Ysara: ['m_ysara_0', 42], Baú: ['bauaberto', 56], 'Baú secreto': ['bauaberto', 56], Inscrição: ['pedra', 50], Mirante: ['pedra', 50], Portão: ['grade', 100], Comporta: ['engrenagem', 110], Memória: ['i_fragmento', 30], 'Porta de Asgmor': ['m_asg_0', 60], 'Arcano Maior': ['m_asg_14', 60], 'Eco de Asgmor': ['m_asg_0', 60], 'Arma-signatura': ['i_ruptura', 32], Relíquia: ['i_cinza', 30], Material: ['i_fragmento', 30] };
+const RETRATO = { Elion: ['m_elion_0', 40], Morren: ['m_morren_0', 70], Ysara: ['m_ysara_0', 42], Baú: ['bauaberto', 56], 'Baú secreto': ['bauaberto', 56], Inscrição: ['pedra', 50], Mirante: ['pedra', 50], Portão: ['grade', 100], Comporta: ['engrenagem', 110], Memória: ['i_fragmento', 30], 'Porta de Asgmor': ['m_asg_0', 60], 'Arcano Maior': ['m_asg_14', 60], 'Eco de Asgmor': ['m_asg_0', 60], 'Arma-signatura': ['i_ruptura', 32], Relíquia: ['i_cinza', 30], Material: ['i_fragmento', 30] };
 const ACAO = { shrine: ['descansar', 'Descansar'], elion: ['falar', 'Conversar'], chest: ['mao', 'Abrir'], stone: ['falar', 'Ler'], sign: ['falar', 'Examinar'], morren: ['bolsa', 'Comércio'], ysara: ['pesado', 'Forja'], herb: ['mao', 'Colher'], lever: ['alavanca', 'Puxar'], bigbell: ['mao', 'Tocar o sino'], portal: ['mao', 'Voltar a Cinzeiral'] };
 // O que o jogador pode fazer agora: usado pela dica no teclado e pelo botão no celular
 export function acaoAtual(world) {

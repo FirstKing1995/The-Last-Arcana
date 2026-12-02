@@ -71,10 +71,20 @@ export function backdrop(ctx, cam, time, world) {
   fog(ctx, cam, time, ty - 60, 0.2, 0.8, 5);
   const ry = 262 - dy * 0.36, alto = Math.max(0, Math.min(1, (cam.x - 3980) / 260)); // no alto do campanário entram os arcos quebrados
   if (alto < 1 && img.ruinas.height > 4) { ctx.globalAlpha = 1 - alto; strip(ctx, img.ruinas, cam.x, 0.4, ry - img.ruinas.height / S, 1); ctx.fillStyle = '#0d0e12'; ctx.fillRect(0, ry - 1, VW, Math.max(0, VH - ry + 1)); ctx.globalAlpha = 1; }
-  if (alto > 0 && img.arena.height > 4) {
-    const by = 22 * TILE - cam.y + 6;
-    ctx.globalAlpha = alto; fog(ctx, cam, time, by - 92, 0.3, 0.7 * alto, 7); ctx.globalAlpha = alto;
-    strip(ctx, img.arena, cam.x - 4000, 0.55, by - img.arena.height / S, 1); ctx.fillStyle = '#0d0e12'; ctx.fillRect(0, by - 1, VW, Math.max(0, VH - by + 1)); ctx.globalAlpha = 1;
+  if (alto > 0 && img.fundo_arena.height > 4) {
+    // painel pintado do Pedro: arcos de acesso na subida e o salão do grande sino na arena
+    const by = 22 * TILE - cam.y + 10, k = 0.66, arena = Math.max(0, Math.min(1, (cam.x - 4700) / 260));
+    ctx.imageSmoothingEnabled = true;
+    for (const [im, a] of [[img.fundo_arcos, 1 - arena], [img.fundo_arena, arena]]) {
+      if (a <= 0) continue;
+      const h = im.height / S * k, w = im.width / S * k; let x = -(((cam.x - 4000) * 0.3) % w + w) % w;
+      ctx.globalAlpha = alto * a;
+      for (; x < VW; x += w) ctx.drawImage(im, Math.round(x * S) / S, by - h * 0.93, w, h);
+    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = alto * 0.5; ctx.fillStyle = '#0b0a10'; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = alto; ctx.fillStyle = '#0d0e12'; ctx.fillRect(0, by - 1, VW, Math.max(0, VH - by + 1)); ctx.globalAlpha = 1;
+    fog(ctx, cam, time, by - 70, 0.3, 0.45 * alto, 7);
   }
   haze(ctx, Math.max(60, Math.min(ry, 260) - 150), Math.min(ry, 260), '70,52,52', 0.34);
   if (Q.nivel > 0) fog(ctx, cam, time, Math.min(170, ry - 96), 0.45, 0.6, 9);

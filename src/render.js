@@ -370,7 +370,7 @@ function lights(ctx, world, cam, time) {
   }
   const b = world.boss;
   if (b && !b.dead && b.state !== 'dormant') {
-    if (b.state !== 'roll') L(b.cx() - b.facing * 24, b.y + 4, 22, '#c86c43', 0.45 + Math.sin(time * 7) * 0.08);
+    L(b.cx(), b.y + 8, 30, '#c8a070', 0.5 + Math.sin(time * 3) * 0.06); L(b.cx(), b.cy(), 60, '#8a7a6a', 0.35, 1);
     const tel = b.telegraph();
     if (tel) L(b.cx(), b.y + 10, 30, tel === 'parry' ? '#b09a2a' : '#b0302a', 0.5);
     if (b.state === 'bellSway') L(b.cx() - b.facing * 22, b.y + 4, 40, '#d06a30', 0.8);
@@ -489,6 +489,7 @@ export function renderWorld(ctx, world, time, dt) {
   if (!p.dead) sombra(ctx, world.level, p.cx(), p.y + p.h, 10, cam);
   for (const g of p.ghosts) drawErrante(ctx, { facing: g.facing, an: { n: g.n, f: g.f }, flash: 0, invuln: 0, dead: false, perfectFlash: 0, ghost: p.action === 'ability' ? '#d9b58a' : '#7f8fb8' }, g.x - cam.x, g.y - cam.y, time, g.t * 1.6);
   drawErrante(ctx, p, p.cx() - cam.x, p.y + p.h - cam.y, time);
+  if (p.action === 'stun') for (let i = 0; i < 3; i++) { const a = time * 6 + i * 2.09, x = p.cx() - cam.x + Math.cos(a) * 9, y = p.y - cam.y - 4 + Math.sin(a) * 2.5; ctx.fillStyle = '#0a090c'; ctx.fillRect(r2(x) - 1.5, r2(y) - 1.5, 3, 3); ctx.fillStyle = '#ffe08a'; ctx.fillRect(r2(x) - 1, r2(y) - 0.5, 2, 1); ctx.fillRect(r2(x) - 0.5, r2(y) - 1, 1, 2); }
   lights(ctx, world, cam, time);
   // feixes das janelas passam na frente de tudo, com poeira
   for (const pr of world.level.props) if (pr.type === 'janela') { const x = pr.x - cam.x, y = pr.y - cam.y; if (x > -160 && x < VW + 40 && y > -160 && y < VH + 80) { if (pr.len === undefined) { pr.len = 20; while (pr.len < 130 && !world.level.solid(Math.floor((pr.x + pr.len * 0.5) / TILE), Math.floor((pr.y - 6 + pr.len) / TILE))) pr.len += 2; } shaft(ctx, x, y - 6, time, 24, pr.len, '255,214,140', 0.2, true); } }

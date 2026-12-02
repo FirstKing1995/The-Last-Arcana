@@ -35,14 +35,14 @@ export class Mob {
   box() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
   hurtbox() { return this.box(); }
   // No máximo três inimigos armam golpe ao mesmo tempo: grupo difícil, mas dá para ler
-  busy() { return /wind|strike|slash|lunge|bite|dive|erupt|slam/i.test(this.state); }
+  busy() { return /wind|strike|slash|lunge|bite|dive|erupt|slam|throw/i.test(this.state); }
   set(s) {
-    if (/windup|Wind$|^dig$/.test(s) && !this.busy() && !this.isElite && this.world.mobs) { let n = 0; for (const m of this.world.mobs) if (m !== this && !m.dead && m.aggro && m.busy() && Math.abs(m.cx() - this.cx()) < 260) n++; if (n >= FORCA.juntos) return; }
+    if (/windup|Wind$|^dig$/.test(s) && this.type !== 'cinzeiro' && !this.busy() && !this.isElite && this.world.mobs) { let n = 0; for (const m of this.world.mobs) if (m !== this && !m.dead && m.aggro && m.busy() && Math.abs(m.cx() - this.cx()) < 260) n++; if (n >= FORCA.juntos) return; }
     this.state = s; this.t = 0; this.hitDone = false; }
   isBroken() { return this.state === 'broken'; }
   endBreak() { if (this.state === 'broken') this.set('recover'); this.posture = 0; }
   // Em preparação ou no golpe o inimigo não é empurrado: bater sem olhar sai caro
-  armored() { return this.hard || ['windup', 'strike', 'spitWind', 'slashWind', 'slash', 'slamWind', 'slam', 'lungeWind', 'lunge', 'bite', 'wind', 'dig', 'eruptWind', 'erupt'].includes(this.state); }
+  armored() { return this.hard || ['windup', 'strike', 'throwWind', 'spitWind', 'slashWind', 'slash', 'slamWind', 'slam', 'lungeWind', 'lunge', 'bite', 'wind', 'dig', 'eruptWind', 'erupt'].includes(this.state); }
   // Reação ao ataque do Errante: cada tipo tem a sua (recuo, guarda, flanco). Devolve true se reagiu.
   reflex(dt, chance) {
     if (this.reflexCd > 0) { this.reflexCd -= dt; return false; }
@@ -68,6 +68,7 @@ export class Mob {
     } else if (this.guarding && info.kind === 'heavy') {
       this.guarding = false; posture *= 1.5; this.set('recover'); this.t = -0.3;
     }
+    if (this.casca) { const k = this.casca(info); if (k < 1) { dmg *= k; posture *= k; result = 'guarded'; sfx.guard(); w.fx.spark(this.cx(), this.cy(), -dir, '#e0a060', 8); } }
     dmg = Math.round(dmg);
     this.hp -= dmg;
     this.posture += posture;
@@ -201,44 +202,62 @@ export class Mob {
 
 // Bucha de canhão — avança em linha reta, ataca uma vez e recua.
 export class Cinzeiro extends Mob {
-  constructor(...a) { super(...a); this.bloodColor = '#d56a32'; this.aggroRange = 140; }
-  flinches() { return true; }
-  evade() { if (!this.edgeAhead(-this.facing)) { this.vx = -this.facing * 190; this.vy = -130; this.set('hop'); } }
-  revide() { this.facing = Math.sign(this.dx) || this.facing; this.set('windup'); this.delay = 0.26; }
+  constructor(...a) { super(...a); this.bloodColor = '#d56a32'; this.aggroRange = 170; this.cdBola = 0.8; }
+  flinches() { return this.state !== 'hide'; }
+  // fechado no sino leva só 30% do dano (o golpe pesado passa um pouco mais)
+  casca(info) { return this.state === 'hide' ? (info.kind === 'heavy' || info.kind === 'finisher' ? 0.55 : 0.3) : 1; }
+  evade() { this.esconde(0.8); }
+  revide() { this.esconde(0.5); this.depois = 'throwWind'; }
+  esconde(t) { this.set('hide'); this.vx = 0; this.delay = t; sfx.guard(); }
   // o corpo de carvão estoura pouco depois de cair: não fique em cima
-  die() { super.die(); const gy = this.world.level.groundBelow(this.cx(), this.y); if (!this.summoned || Math.random() < 0.5) this.world.fx.add(new AshPatch(this.cx(), gy, 0.85, this.hard ? 34 : 26, Math.round(this.def.dmg * 0.8))); }
-  spit() {
-    const p = this.world.player, n = this.hard ? 3 : 1;
-    for (let i = 0; i < n; i++) { const t = 0.62, tx = p.cx() + p.vx * 0.3 + (i - (n - 1) / 2) * 34; this.world.fx.add(new Projectile({ owner: 'enemy', x: this.cx(), y: this.y + 4, vx: (tx - this.cx()) / t, vy: (p.cy() - this.y - 4) / t - 0.5 * 520 * t, grav: 520, r: 3, dmg: Math.round(this.def.dmg * 0.75), color: '#ff8a3a', glow: '#ffb060', life: 2, onLand: (w, x, y) => w.fx.add(new AshPatch(x, y, 0.7, 16, Math.round(this.def.dmg * 0.6))) })); }
+  die() { super.die(); const gy = this.world.level.groundBelow(this.cx(), this.y); if (!this.summoned || Math.random() < 0.5) this.world.fx.add(new AshPatch(this.cx(), gy, 0.85, this.hard ? 30 : 22, Math.round(this.def.dmg * 0.6))); }
+  joga() {
+    const n = this.hard ? 2 : 1;
+    for (let i = 0; i < n; i++) this.world.fx.add(new OrbeRasteiro(this.cx() + this.facing * 8, this.y + this.h, this.facing, Math.round(this.def.dmg * 0.85), { vel: (this.hard ? 175 : 150) - i * 40, atraso: i * 0.25 }));
     sfx.fire();
   }
   think(dt) {
     const s = this.state, D = this.def;
+    this.cdBola -= dt;
     if (!this.aggro) return this.returnHome(dt);
-    if (s === 'hop') { if (this.t > 0.3) { this.set('windup'); this.delay = 0.26; } return; }
-    if (s === 'idle' || s === 'recover' || s === 'retreat') if (this.reflex(dt, 0.4)) return;
+    if (s === 'hide') { this.vx = 0; if (this.t > this.delay) { this.set(this.depois || 'idle'); this.depois = null; } return; }
+    if (s === 'idle' || s === 'recover') if (this.reflex(dt, 0.55)) return;
     if (s === 'idle' || s === 'recover') {
-      if (s === 'recover' && this.t < 0.4) { this.vx *= 0.85; return; }
+      if (s === 'recover' && this.t < 0.45) { this.vx *= 0.85; return; }
       this.facing = Math.sign(this.dx) || this.facing;
-      if (this.dist > 90 && this.dist < 210 && Math.random() < 0.012 + (this.sawDrink() ? 0.1 : 0)) { this.set('spitWind'); this.vx = 0; }
-      else if (this.dist < 82) { this.set('windup'); this.vx = 0; this.delay = 0.28 + Math.random() * 0.24; }
-      else this.walkToward(this.facing, D.speed);
-    } else if (s === 'spitWind') {
+      if (this.dist < 210 && this.cdBola <= 0 && (Math.random() < 0.06 || this.sawDrink())) { this.set('throwWind'); this.vx = 0; }
+      else if (this.dist < 70 && !this.edgeAhead(-this.facing)) this.vx = -this.facing * D.speed * 0.7; // mantém distância
+      else if (this.dist > 150) this.walkToward(this.facing, D.speed);
+      else this.vx *= 0.8;
+    } else if (s === 'throwWind') {
       this.vx = 0; this.facing = Math.sign(this.dx) || this.facing;
-      if (this.t > 0.5) { this.spit(); this.set('recover'); }
-    } else if (s === 'windup') {
+      if (Math.random() < 0.5) this.world.fx.charge(this.cx() + this.facing * 6, this.y + this.h - 6, '#ff8a3a');
+      if (this.t > 0.55) { this.joga(); this.set('throw'); this.cdBola = this.hard ? 1.1 : 1.6; }
+    } else if (s === 'throw') {
       this.vx = 0;
-      if (this.t > this.delay) { this.facing = Math.sign(this.dx) || this.facing; this.set('strike'); this.vx = this.facing * 370; this.vy = -80; sfx.swing(); }
-    } else if (s === 'strike') {
-      this.vx *= 0.955;
-      this.melee(this.front(16), D.dmg, { parryable: true });
-      // às vezes emenda outro bote em vez de recuar
-      if (this.t > 0.24) { if (!this.again && Math.random() < (this.hard ? 0.6 : 0.35)) { this.again = true; this.set('windup'); this.delay = 0.22; } else { this.again = false; this.set('retreat'); } }
-    } else if (s === 'retreat') {
-      this.vx = -this.facing * 75;
-      if (this.edgeAhead(-this.facing)) this.vx = 0;
-      if (this.t > 0.45) this.set('idle');
+      if (this.t > 0.35) this.set('recover');
     }
+  }
+}
+
+// Bola de brasa que rola rente ao chão: pule por cima ou role através
+export class OrbeRasteiro {
+  constructor(x, y, dir, dmg, o) { Object.assign(this, { x, y, dir, dmg, vel: 150, dist: 280, andou: 0, atraso: 0, t: 0 }, o); }
+  update(dt, w) {
+    this.t += dt; if (this.t < this.atraso) return;
+    const d = this.vel * dt; this.x += d * this.dir; this.andou += d;
+    const tx = Math.floor(this.x / TILE);
+    if (this.andou > this.dist || w.level.solid(tx, Math.floor((this.y - 4) / TILE)) || !(w.level.solid(tx, Math.floor((this.y + 2) / TILE)) || w.level.oneway(tx, Math.floor((this.y + 2) / TILE)))) { this.dead = true; w.fx.burst(this.x, this.y - 4, 8, '#ff8a3a', 50, 0.35, 120, 1); return; }
+    if (Math.random() < 0.7) w.fx.parts.push({ x: this.x - this.dir * 3, y: this.y - 3 - Math.random() * 3, vx: -this.dir * 30, vy: -20 - Math.random() * 30, life: 0.3, max: 0.3, color: Math.random() < 0.5 ? '#ffb060' : '#ff6a30', grav: 80, size: 1, glow: 1 });
+    const p = w.player;
+    if (overlap({ x: this.x - 4, y: this.y - 8, w: 8, h: 8 }, p.box())) { const r = p.takeHit(this.dmg, this, { parryable: false, dir: this.dir }); if (r !== 'dodged' && r !== 'none') { this.dead = true; w.fx.burst(this.x, this.y - 4, 12, '#ff8a3a', 70, 0.4, 100, 1); } }
+  }
+  draw(ctx, cam) {
+    if (this.t < this.atraso) return;
+    const x = this.x - cam.x, y = this.y - cam.y - 4, k = 1 + Math.sin(this.t * 30) * 0.12;
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [c, r, a] of [['#c03a18', 6 * k, 0.4], ['#ff8a3a', 4, 0.8], ['#fff0c8', 2, 1]]) { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
 }
 

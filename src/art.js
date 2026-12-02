@@ -7,7 +7,7 @@ import { S, r2, canvas } from './hd.js';
 export const img = {};
 const LIST = {
   h_errante: 'sprites/h_errante.webp', h_fio: 'sprites/h_fio.webp', h_lanca: 'sprites/h_lanca.webp', h_machado: 'sprites/h_machado.webp', h_agulhas: 'sprites/h_agulhas.webp', h_ruptura: 'sprites/h_ruptura.webp',
-  atlas: 'cena/atlas.webp', ceu: 'cena/ceu.webp', torres: 'cena/torres.webp', ruinas: 'cena/ruinas.webp', parede: 'cena/parede.webp', rocha: 'cena/rocha.webp', tijolo: 'cena/tijolo.webp', telha: 'cena/telha.webp', arena: 'cena/arena.webp', capa: 'cena/capa.webp',
+  atlas: 'cena/atlas.webp', ceu: 'cena/ceu.webp', torres: 'cena/torres.webp', ruinas: 'cena/ruinas.webp', parede: 'cena/parede.webp', rocha: 'cena/rocha.webp', tijolo: 'cena/tijolo.webp', telha: 'cena/telha.webp', arena: 'cena/arena.webp', fundo_arena: 'cena/fundo_arena.webp', fundo_arcos: 'cena/fundo_arcos.webp', capa: 'cena/capa.webp',
 };
 let done = 0;
 export const progress = { f: 0 };
@@ -108,34 +108,32 @@ export function drawErrante(ctx, p, sx, sy, time, alphaMul = 1, outlineCol) {
   }
 }
 
-// ---------- Asgmor: 16 poses feitas a partir da arte do Pedro, com peso, esticada e giro por código ----------
-const A_POSE = {
-  dormant: 0, recover: 0, recoil: 7, broken: 7, leapWind: 3, rollWind: 3, bellSway: 6, fanHop: 4, fanWind: 12, dragWind: 8, drag: 9, swipeWind: 3, swipe: 11, swingWind: 8, swing: 10, roll: 13, intro: 14, phaseShift: 14,
-};
+// ---------- Asmog: 16 poses (forma de 02/12) com flutuação, giro e esticadas por código ----------
+// 0-1 flutua, 2 desliza, 3 garra (preparo), 4 garra, 5-6 giro, 7 agarrão (preparo), 8 agarrão, 9 arremesso,
+// 10 badalada, 11 grito, 12 correntes e mãos, 13 ferido, 14 caindo, 15 derrotado
+const A_POSE = { dormant: 0, intro: 11, recover: 0, float: 0, glide: 2, clawWind: 3, claw: 4, spinWind: 7, spin: 5, grabWind: 7, grab: 8, hold: 9, throw: 9, tollWind: 10, toll: 10, chainWind: 12, handWind: 12, retreat: 2, shriekWind: 11, shriek: 11, phaseShift: 11, recoil: 13, broken: 13 };
 export function drawAsgmor(ctx, m, sx, sy, time) {
-  if (m.dead && m.deathT > 3) return;
+  if (m.dead && m.deathT > 3.2) return;
   const st = m.state, tel = m.telegraph();
-  const alpha = m.dead ? Math.max(0, Math.min(1, (3 - m.deathT) / 1.2)) : m.isEcho ? 0.8 : 1;
+  const alpha = m.dead ? Math.max(0, Math.min(1, (3.2 - m.deathT) / 1.2)) : m.isEcho ? 0.8 : 1;
   let n = A_POSE[st], sqx = 1, sqy = 1, rot = 0, oy = 0, ox = 0;
-  if (n === undefined) n = Math.abs(m.vx) > 12 ? [1, 2][Math.floor(time * (m.phase === 2 ? 6.5 : 5)) % 2] : 0;
-  if (st === 'leap') n = m.onGround ? 6 : m.vy < 40 ? 4 : 5;
-  if (st === 'fanHop' && m.onGround && m.t > 0.1) n = 3;
-  if (st === 'bellSway') { if (m.t > 0.45) n = 6; if (m.t < 0.2) { const k = 1 - m.t / 0.2; sqx = 1 + 0.2 * k; sqy = 1 - 0.2 * k; } else ox = Math.sin(time * 60) * 0.7; }
-  if (m.dead) n = 15;
-  if (!m.onGround && st !== 'roll') { const v = Math.min(0.12, Math.abs(m.vy) / 3200); sqx = 1 - v * 0.7; sqy = 1 + v; }
-  if (/Wind$/.test(st)) { const k = Math.min(1, m.t * 3.2); sqx = 1 + 0.05 * k; sqy = 1 - 0.06 * k; ox = Math.sin(time * 64) * 0.6 * k; }
-  if (st === 'drag' || st === 'swipe') { sqx = 1.06; sqy = 0.97; }
-  if ((n === 1 || n === 2)) oy = -Math.abs(Math.sin(time * 10)) * 1.2;
-  if (n === 0 && st !== 'dormant') { const b = Math.sin(time * 4); sqy = 1 + 0.015 * b; sqx = 1 - 0.01 * b; }
-  if (m.hitT > 0 && !m.armoredNow) ox += m.hitDir * m.hitT * 8;
-  if (st === 'roll') {
-    const [, , w, h] = CENA.m_asg_13; ctx.save(); ctx.translate(r2(sx), r2(sy - h / S / 2)); ctx.rotate(m.facing * time * 16);
-    ctx.drawImage(img.atlas, CENA.m_asg_13[0], CENA.m_asg_13[1], w, h, -w / S / 2, -h / S / 2, w / S, h / S); ctx.restore();
-  } else creature(ctx, 'm_asg_' + n, sx + ox, sy + oy, m.facing, { flash: m.flash > 0, alpha, sx: sqx, sy: sqy, rot, rim: st === 'bellSway' && Math.sin(m.t * 30) > 0 ? '#d06a30' : m.phase === 2 && Math.sin(time * 7) > 0.2 ? '#a83020' : m.isEcho ? '#8a7a66' : null });
+  if (n === undefined) n = 0;
+  if (n === 0) { n = Math.floor(time * 1.6) % 2; const b = Math.sin(time * 2.4); sqy = 1 + 0.02 * b; sqx = 1 - 0.012 * b; }
+  if (st === 'spin') { n = 5 + (Math.floor(time * 14) % 2); sqx = Math.cos(time * 18) * 0.12 + 1; }
+  if (st === 'glide' || st === 'retreat') rot = m.facing * 0.12;
+  if (st === 'dormant') { n = 15; }
+  if (st === 'intro') { n = m.t < 0.8 ? 15 : m.t < 1.2 ? 14 : 11; }
+  if (m.dead) n = m.deathT < 0.8 ? 14 : 15;
+  if (/Wind$/.test(st)) { const k = Math.min(1, m.t * 3.2); sqx *= 1 + 0.05 * k; sqy *= 1 - 0.05 * k; ox = Math.sin(time * 64) * 0.7 * k; }
+  if (st === 'toll' || st === 'shriek' || (st === 'tollWind' && m.t > 0.5)) ox = Math.sin(time * 80) * 1.2;
+  if (st === 'claw' || st === 'grab') { sqx *= 1.08; sqy *= 0.97; }
+  if (m.hitT > 0) ox += m.hitDir * m.hitT * 6;
+  const brilho = st === 'tollWind' || st === 'toll' ? '#ff9a40' : st === 'shriekWind' || st === 'shriek' ? '#ffffff' : st === 'grabWind' ? '#ff4a3a' : m.phase === 2 && Math.sin(time * 7) > 0.2 ? '#a83020' : m.isEcho ? '#8a7a66' : null;
+  creature(ctx, 'm_asg_' + n, sx + ox, sy + oy, m.facing, { flash: m.flash > 0, alpha, sx: sqx, sy: sqy, rot, rim: brilho && (brilho === '#a83020' || brilho === '#8a7a66' || Math.sin(time * 30) > -0.3) ? brilho : null });
 
   if (tel && Math.sin(time * 26) > -0.2) {
     const col = tel === 'parry' ? '#ffd23a' : '#ff4a3a';
-    const x = r2(sx), y = r2(sy) - 82;
+    const x = r2(sx), y = r2(sy) - 76;
     ctx.fillStyle = '#0a090c'; ctx.fillRect(x - 4, y - 1, 8, 10);
     ctx.fillStyle = col; ctx.fillRect(x - 3, y, 6, 8);
     ctx.fillStyle = '#fff6ea';

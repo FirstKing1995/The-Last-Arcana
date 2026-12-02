@@ -11,10 +11,10 @@ function pose(m, time) {
   switch (m.type) {
     case 'cinzeiro':
       if (s === 'broken' || s === 'recoil') return 6;
-      if (s === 'windup' || s === 'spitWind') return 4;
-      if (s === 'hop') return 6;
-      if (s === 'strike') return 5;
-      return mv ? cyc([1, 2, 3, 2], t, 11) : 0;
+      if (s === 'hide') return 0;
+      if (s === 'throwWind' || s === 'throw') return 4;
+      if (!m.aggro && !mv) return 0;
+      return mv ? cyc([2, 3], t, 7) : 1;
     case 'braseiro':
       if (s === 'broken' || s === 'recoil') return 7;
       if (s === 'guard') return 3;
@@ -23,7 +23,7 @@ function pose(m, time) {
       if (s === 'lungeWind') return m.t < 0.25 ? 0 : 4;
       if (s === 'slash' || (s === 'recover' && m.t < 0.12 && m.t >= 0)) return 5;
       if (s === 'lunge') return 6;
-      return mv ? cyc([1, 0], t, 5) : 0;
+      return mv ? cyc([1, 2], t, 5) : 0;
     case 'rasteja':
       if (s === 'broken' || s === 'recoil') return 6;
       if (s === 'windup') return 4;
@@ -52,14 +52,14 @@ export function drawMob(ctx, m, sx, sy, time) {
   const warn = st.endsWith('Wind') || st === 'windup' || st === 'wind';
   const i = pose(m, time), big = m.type === 'sinoElite' ? 1.24 : m.hard ? 1.16 : 1;
   let kx = big, ky = big, rot = 0, ox = 0, oy = 0;
-  if (m.dead) { const k = m.deathT / 0.7; ky *= 1 - k * 0.25; } else if (warn) { const k = Math.min(1, m.t * 4); kx *= 1 + 0.05 * k; ky *= 1 - 0.06 * k; ox = Math.sin(time * 70) * 0.6 * k; } else if (st === 'strike' || st === 'lunge' || st === 'bite' || st === 'slash') { kx *= 1.1; ky *= 0.95; } else if (m.type !== 'gralha' && Math.abs(m.vx) < 8 && key !== 'sino') { const b = Math.sin(time * 3 + m.spawnX); ky *= 1 + 0.02 * b; kx *= 1 - 0.012 * b; }
+  if (m.dead) { const k = m.deathT / 0.7; ky *= 1 - k * 0.25; } else if (warn) { const k = Math.min(1, m.t * 4); kx *= 1 + 0.05 * k; ky *= 1 - 0.06 * k; ox = Math.sin(time * 70) * 0.6 * k; } else if (st === 'strike' || st === 'lunge' || st === 'bite' || st === 'slash') { kx *= 1.1; ky *= 0.95; } else if (st === 'throw') { const k = Math.max(0, 1 - m.t * 3); kx *= 1 + 0.15 * k; ky *= 1 - 0.12 * k; } else if (st === 'hide') { ky *= 1 - 0.04 * Math.max(0, 1 - m.t * 6); } else if (m.type !== 'gralha' && Math.abs(m.vx) < 8 && key !== 'sino') { const b = Math.sin(time * 3 + m.spawnX); ky *= 1 + 0.02 * b; kx *= 1 - 0.012 * b; }
   if (m.hitT > 0) { const k = m.hitT / 0.16; rot = -m.hitDir * 0.14 * k; ox += m.hitDir * 3 * k; kx *= 1 - 0.08 * k; ky *= 1 + 0.05 * k; }
   if (key === 'gralha' && !m.dead) { rot = Math.max(-0.3, Math.min(0.3, m.vy * 0.002)) * m.facing; if (st === 'hover' || st === 'idle') oy = Math.sin(time * 5 + m.spawnX) * 2; }
   if (key === 'sino' && !m.dead) rot += (st === 'wind' ? Math.sin(time * 30) * 0.05 : Math.sin(time * 2 + m.spawnX) * 0.02);
   creature(ctx, `m_${key}_${i}`, sx + ox, sy + oy, m.facing, { flash: m.flash > 0, alpha: m.dead ? 1 - m.deathT / 0.7 : 1, sx: kx, sy: ky, rot, rim: warn && Math.sin(time * 34) > 0 ? '#ffb040' : null, outline: m.hard && !m.dead ? (Math.sin(time * 5 + m.spawnX) > 0 ? '#e03038' : '#8a1a24') : null });
   // aviso com forma, além da cor: losango amarelo = dá para aparar; triângulo vermelho = só evitar
   if (warn && Math.sin(time * 24) > -0.4) {
-    const x = r2(sx), y = r2(sy - m.h - 14 - (key === 'gralha' ? 10 : 0)), red = key === 'sino' || st === 'shotWind' || st === 'spitWind' || st === 'slamWind';
+    const x = r2(sx), y = r2(sy - m.h - 14 - (key === 'gralha' ? 10 : 0)), red = key === 'sino' || st === 'shotWind' || st === 'spitWind' || st === 'throwWind' || st === 'slamWind';
     ctx.fillStyle = '#0a090c'; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.fill();
     ctx.fillStyle = red ? '#ff4a3a' : '#ffd23a'; ctx.beginPath();
     if (red) { ctx.moveTo(x, y - 3.5); ctx.lineTo(x + 3.5, y + 2.5); ctx.lineTo(x - 3.5, y + 2.5); } else { ctx.moveTo(x, y - 3.5); ctx.lineTo(x + 3.5, y); ctx.lineTo(x, y + 3.5); ctx.lineTo(x - 3.5, y); }
@@ -91,7 +91,7 @@ function breathe(ctx, name, x, y, flip, time, cut) {
   ctx.restore();
 }
 export function drawNPC(ctx, sx, sy, time) { breathe(ctx, 'm_elion_0', sx, sy, true, time, 44); }
-export function drawMorren(ctx, sx, sy, time) { breathe(ctx, 'm_morren_0', sx, sy, true, time + 1.3, 50); }
+export function drawMorren(ctx, sx, sy, time) { breathe(ctx, 'm_morren_0', sx, sy, false, time + 1.3, Math.round(CENA.m_morren_0[3] * 0.58)); }
 export function drawYsara(ctx, sx, sy, time) {
   // ciclo de 2,4 s: prepara, bate três vezes, descansa
   const t = time % 2.4, hit = t < 1.5 && (t % 0.5) > 0.3;

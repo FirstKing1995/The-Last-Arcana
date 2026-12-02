@@ -1,0 +1,11 @@
+{
+  "name": "The Last Arcana",
+  "short_name": "Last Arcana",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#060508",
+  "theme_color": "#060508",
+  "icons": [{ "src": "assets/ui/icone180.png", "sizes": "180x180", "type": "image/png" }, { "src": "assets/ui/icone512.png", "sizes": "512x512", "type": "image/png" }]
+}

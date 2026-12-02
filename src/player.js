@@ -60,6 +60,7 @@ export class Player {
     this.empowered = 0; this.ashCharge = 0; this.oil = 0; this.itemCd = 0;
     this.cooldowns = {}; this.sw = null; this.ghosts = []; this.wallDir = 0; this.airJumpT = 0;
     this.an = { n: 'rise', f: 0 };
+    this.semQueda = true; this.topo = undefined;
   }
 
   // Frascos preparados na pira: três tipos dividem os mesmos espaços
@@ -124,6 +125,7 @@ export class Player {
       return 'dodged';
     }
     if (this.isInvulnerable()) return 'dodged';
+    if (this.action === 'grabbed' || this.action === 'thrown') return 'none';
     if (this.action === 'parry' && this.t <= PLAYER.parry.window && opts.parryable) {
       sfx.parry();
       this.foco = Math.min(this.maxFoco, this.foco + PLAYER.parry.foco);
@@ -152,6 +154,8 @@ export class Player {
       sfx.death();
       return 'hit';
     }
+    if (this.action === 'stun') { this.vx = (opts.dir || 0) * 40; this.invuln = 0.25; return 'hit'; }
+    if (opts.queda) { this.start('hurt'); this.vx *= 0.3; this.invuln = 0.3; return 'hit'; }
     const dir = opts.dir || (src && src.x !== undefined ? Math.sign(this.cx() - (src.cx ? src.cx() : src.x)) || -this.facing : -this.facing);
     this.vx = dir * 150 * (opts.knock || 1);
     this.vy = -110;
@@ -161,6 +165,14 @@ export class Player {
     return 'hit';
   }
 
+  // som do sino: fica tonto um instante (não dá para agir, mas continua levando golpes)
+  atordoa(seg) {
+    if (this.dead) return;
+    this.start('stun'); this.stunDur = seg; this.vx *= 0.3;
+    this.world.toast('Atordoado', 0.9);
+  }
+  agarra() { this.start('grabbed'); this.vx = this.vy = 0; this.healLeft = 0; this.setH(30); }
+  arremessa(vx, vy, dano) { this.start('thrown'); this.vx = vx; this.vy = vy; this.arremessado = true; this.danoArremesso = dano; this.onGround = false; this.facing = -Math.sign(vx) || this.facing; }
   onPerfectDodge() {
     const w = this.world;
     w.addMastery(2, 'perfect');
@@ -209,7 +221,10 @@ export class Player {
     else this.updateAction(dt, mx);
 
     const wasAir = !this.onGround;
-    if (this.action === 'climb') { this.animate(dt); return; }
+    // ponto mais alto desde que saiu do chão (agarrar a beirada ou escorregar na parede zera a conta)
+    if (this.onGround || this.action === 'climb' || this.wallDir || this.semQueda) { this.topo = this.feet(); this.semQueda = false; } else this.topo = Math.min(this.topo === undefined ? this.feet() : this.topo, this.feet());
+    if (Input.pressed('dodge', 0.2) && !this.onGround) this.rolouNoAr = this.world.time;
+    if (this.action === 'climb' || this.action === 'grabbed') { this.animate(dt); return; }
     if (this.action !== 'ability') {
       // gravidade com ápice leve e queda firme
       let g = GRAVITY;
@@ -234,8 +249,23 @@ export class Player {
     this.animate(dt);
   }
 
+  // dano de queda: um evento por aterrissagem, nunca em teleporte, transição ou arremesso roteirizado
+  quedaDano() {
+    const Qd = PLAYER.queda, w = this.world, h = this.feet() - (this.topo === undefined ? this.feet() : this.topo);
+    this.topo = this.feet();
+    if (!Qd.ligado || this.arremessado || h <= Qd.segura || this.dead) return;
+    let d = Math.min(Qd.max, (h - Qd.segura) * Qd.porPx);
+    if (h >= Qd.fatal) d = this.hp + 1;
+    else if (w.time - (this.rolouNoAr || -9) < 0.25) { d *= Qd.rolar; w.toast('Rolou na queda: metade do dano', 1.6); }
+    if (d < 1) return;
+    w.fx.dust(this.cx(), this.feet(), 0, 14); w.shake = Math.max(w.shake, 6); sfx.breakWall();
+    this.takeHit(Math.round(d), null, { queda: true, dir: this.facing });
+    w.tip('queda', 'Quedas altas machucam. Role pouco antes de tocar o chão para cair melhor.', 6);
+  }
   onLand(vy, mx) {
     const w = this.world;
+    this.quedaDano();
+    if (this.dead) return;
     if (this.action === 'plunge') return this.plungeLand();
     if (vy < 160) return;
     this.landT = 0.14;
@@ -655,6 +685,23 @@ export class Player {
         else if (this.t > P.parry.window) { if (Input.pressed('light') && this.vigor > 0) { Input.consume('light'); this.doLight(mx); } else if (Input.pressed('dodge') && this.vigor > 0) { Input.consume('dodge'); this.doDodge(mx); } }
         break;
       }
+      case 'stun': {
+        this.vx *= Math.pow(0.01, dt);
+        if (Math.random() < 0.3) w.fx.parts.push({ x: this.cx() + (Math.random() - 0.5) * 12, y: this.y - 2, vx: (Math.random() - 0.5) * 20, vy: -20, life: 0.4, max: 0.4, color: '#ffe08a', grav: 0, size: 1, glow: 1 });
+        if (this.t >= this.stunDur) this.action = null;
+        break;
+      }
+      case 'grabbed': break;
+      case 'thrown': {
+        if (this.onGround && this.t > 0.1) {
+          this.arremessado = false; this.topo = this.feet();
+          const d = this.danoArremesso || 0; this.danoArremesso = 0; this.action = null;
+          w.shake = Math.max(w.shake, 7); w.fx.dust(this.cx(), this.feet(), 0, 16); sfx.breakWall();
+          this.takeHit(d, null, { parryable: false, dir: Math.sign(this.vx) || 1, knock: 0.4 });
+          if (!this.dead) { this.start('hurt'); this.t = -0.35; }
+        } else if (this.hitWall) this.vx = -this.vx * 0.3;
+        break;
+      }
       case 'hurt': {
         this.vx *= Math.pow(0.02, dt);
         if (this.t > 0.16 && Input.pressed('dodge') && this.vigor > 0) { Input.consume('dodge'); this.doDodge(mx); return; }
@@ -754,7 +801,9 @@ export class Player {
       case 'crawl': n = 'slide'; fps = 8; break;
       case 'climb': n = 'climb'; f = Math.min(FRAMES('climb') - 1, t / 0.3 * FRAMES('climb')); break;
       case 'parry': n = 'block'; f = Math.min(3, t * 26); break;
-      case 'hurt': n = 'hurt'; f = Math.min(FRAMES('hurt') - 1, t * 20); break;
+      case 'hurt': n = 'hurt'; f = Math.min(FRAMES('hurt') - 1, Math.max(0, t) * 20); break;
+      case 'stun': n = 'hurt'; f = Math.min(FRAMES('hurt') - 1, 1 + Math.abs(Math.sin(t * 5)) * 2); break;
+      case 'grabbed': case 'thrown': n = 'knock'; f = Math.min(FRAMES('knock') - 1, t * 10); break;
       case 'heal': n = 'drink'; f = t / PLAYER.drink.anim * FRAMES('drink'); o.hide = 1; o.item = t > 0.1 && t < 0.75; break;
       case 'throw': n = 'throw'; f = 1 + t / 0.36 * 8; o.hide = 1; break;
       case 'ability': n = 'dash'; f = 3 + t * 6; break;

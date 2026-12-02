@@ -16,7 +16,7 @@ export function setupUI() {
 export function isMenuOpen() { return !!state; }
 
 const ABAS = {
-  inventory: [['armas', 'Armas', () => peca('i_fio')], ['pocoes', 'Poções', () => peca('i_cura')], ['itens', 'Itens', () => peca('i_bomba')], ['reliquias', 'Relíquias', () => peca('i_cinza')], ['arcanos', 'Arcanos', () => ico('arcano')], ['mapa', 'Mapa', () => ico('mapa')]],
+  inventory: [['armas', 'Armas', () => peca('i_fio')], ['pocoes', 'Poções', () => peca('i_cura')], ['itens', 'Itens', () => peca('i_bomba')], ['reliquias', 'Relíquias', () => peca('i_cinza')], ['arcanos', 'Arcanos', () => '<img class="px" alt="" src="assets/ui/louco.webp" style="height:100%">'], ['mapa', 'Mapa', () => ico('mapa')]],
   morren: [['comprar', 'Comprar', () => ico('bolsa')], ['vender', 'Vender', () => peca('i_flor')]],
   ysara: [['forja', 'Forja', () => ico('pesado')]],
 };
@@ -170,7 +170,7 @@ function itens(world, tab) {
     if (!owned.length) { out.push({ ic: ico('arcano'), off: 1, nome: 'Nenhum Arcano liberto', sub: '22 almas presas esperam', tipo: 'Arcano Maior', desc: 'Derrote um corrompido para libertar seu Arcano. O Errante equipa exatamente dois: primário e secundário.' }); }
     for (const a of owned) {
       const pts = Math.floor(prog.mastery[a] || 0), lv = masteryLevel(pts), next = MASTERY[lv + 1], f = next ? (pts - MASTERY[lv]) / (next - MASTERY[lv]) : 1;
-      out.push({ ic: ico('arcano'), nome: `${ARCANA[a].name} · ${ARCANA[a].title}`, sub: `Maestria ${GRAU[lv]}`, tipo: `Maestria ${GRAU[lv]}`, desc: MASTERY_DESC[lv], extra: `<p style="margin-top:.7em">${pts}${next ? ' de ' + next : ''} pontos</p><div class="mbar"><i style="width:${Math.round(f * 100)}%"></i></div>` });
+      out.push({ ic: '<img alt="" src="assets/ui/louco.webp" style="width:80%;height:86%;object-fit:cover">', nome: `${ARCANA[a].name} · ${ARCANA[a].title}`, sub: `Maestria ${GRAU[lv]}`, tipo: `Maestria ${GRAU[lv]}`, desc: MASTERY_DESC[lv], extra: `<p style="margin-top:.7em">${pts}${next ? ' de ' + next : ''} pontos</p><div class="mbar"><i style="width:${Math.round(f * 100)}%"></i></div>` });
       ARCANA[a].abilities.forEach((ab) => { const ok = lv >= ab.mastery; out.push({ ic: ico(ab.passive ? 'esquiva' : 'espada'), off: !ok, nome: ab.name, sub: ok ? (ab.passive ? 'Passiva' : `${ab.foco} de Foco · ${ab.cd} s`) : `Bloqueada: Maestria ${GRAU[ab.mastery]}`, tipo: ab.passive ? 'Habilidade passiva' : 'Habilidade ativa', desc: ab.desc }); });
     }
     out.push({ ic: ico('falar'), nome: 'Como ganhar maestria', sub: 'Dica', tipo: 'Dica', desc: 'Use o Arcano ativo em combate: derrotar inimigos, aparar, esquivar no instante certo e acertar habilidades. Repetir a mesma ação em sequência rende menos.' });

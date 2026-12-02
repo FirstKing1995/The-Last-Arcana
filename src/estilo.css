@@ -196,3 +196,22 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 9em; heig
 @media (max-height: 460px) { #dific .painel { padding: .7em 1.2em .8em; gap: .5em; } .dif { min-height: 0; padding: .7em .8em; } }
 @media (max-height: 400px) { #titulo { font-size: 12px; justify-content: center; padding-top: var(--st); padding-bottom: var(--sb); } #titulo .marca img { height: 2.6em; } #titulo h1 { font-size: 1.9em; } #titulo .marca .dv { height: 1.2em; } #titulo .marca p { margin: 0 0 .5em; } #titulo .botoes { gap: .25em; } #titulo .botoes .placa { height: 2.5em; } #titulo .botoes .placa::before { border-width: 1.25em 1.7em; } #titulo .pe { display: none; } }
 @media (max-height: 340px) { #titulo .marca img, #titulo .marca .dv { display: none; } }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#hud, #menu, .tela, #touch { touch-action: none; }
+#menu .grade, #menu .lista, #menu .det, #menu .trilho, #opcoes .ops, #controles .cs { touch-action: pan-y; }
+#cheia { position: fixed; z-index: 60; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(4,3,6,.86); }
+#cheia.on { display: flex; }
+#cheia .painel { width: min(560px, calc(100vw - 30px)); padding: 1.2em 1.6em 1.3em; display: flex; flex-direction: column; gap: .7em; font: 500 1.05em/1.4 var(--txt); color: #e6dccb; }
+#cheia ol { margin: 0; padding-left: 1.3em; } #cheia li { margin: .25em 0; } #cheia b { color: var(--ouro); }
+.bt-cheia { position: fixed; z-index: 7; right: calc(var(--sr) + 10px); top: calc(var(--st) + 10px); width: 40px; height: 40px; border: 1px solid rgba(206,158,100,.7); background: rgba(14,11,16,.7); display: none; }
+.bt-cheia::before, .bt-cheia::after { content: ''; position: absolute; inset: 9px; border: 3px solid #e2b577; clip-path: polygon(0 0, 35% 0, 35% 3px, 3px 3px, 3px 35%, 0 35%, 0 100%, 35% 100%, 35% calc(100% - 3px), 3px calc(100% - 3px), 3px 65%, 0 65%, 0 0, 100% 0, 100% 35%, calc(100% - 3px) 35%, calc(100% - 3px) 3px, 65% 3px, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 65%, 100% 65%); }
+.bt-cheia::after { display: none; }
+body.touch .bt-cheia.mostra { display: block; }
+.tb .fig { overflow: hidden; } .tb .fig img { max-width: 100%; max-height: 100%; }
+.tb.atk .fig img { transform: rotate(28deg) scale(1.15); }
+#touch .arma img { max-height: 7.4vh; transform: rotate(28deg); }
+.tb.atk .fig img { transform: rotate(32deg); max-height: 118%; max-width: 118%; }
+#menu .cel img[src*="arma_"], #menu .det .fig img[src*="arma_"], #hud .slot img[src*="arma_"] { transform: rotate(30deg); }
+#menu .cel img, #menu .det .fig img, #hud .slot img, #menu .tab i img { width: auto !important; height: auto !important; max-width: 64%; max-height: 64%; object-fit: contain; }
+#menu .tab i img { max-width: 100%; max-height: 100%; }
+#menu .cel { overflow: hidden; }

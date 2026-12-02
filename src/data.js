@@ -11,6 +11,10 @@ export const PLAYER = {
   finisher: { dmg: 620, bossDmg: 900, cost: 15 },
   drink: { anim: 0.8, cd: 1.5 },
   heal: { pct: 0.35, time: 2.5 },
+  // Queda medida do ponto mais alto até o chão. O pulo sobe ~4 tiles (67 px): até 7 tiles não dói.
+  // Acima disso, 1,7 de vida por pixel (uma queda de 12 tiles tira ~13%), no máximo 650; a partir de 35 tiles é fatal.
+  // Rolar até 0,2 s antes de tocar o chão corta o dano pela metade.
+  queda: { ligado: true, segura: 112, porPx: 1.7, max: 650, fatal: 560, rolar: 0.5 },
 };
 
 // Poções (Parte 1 §1, 24/11): só três tipos, dividindo os mesmos frascos. A magia elemental foi removida.
@@ -98,9 +102,9 @@ export const DIFICULDADES = {
 export const FORCA = { hp: 1, posture: 1, dmg: 1, boss: 1, nivel: 'errante', juntos: 2, castiga: true };
 const mob = (name, role, hp, posture, dmg, o) => ({ name, role, base: { hp, posture, dmg }, hp, posture, dmg, ...o });
 export const MOBS = {
-  cinzeiro: mob('Cinzeiro Trôpego', 'Bucha de canhão', 170, 60, 110, { w: 16, h: 23, speed: 92, coins: 8, drop: 'agulhas' }),
-  braseiro: mob('Braseiro Oco', 'Intermediário', 430, 130, 165, { w: 20, h: 40, speed: 74, coins: 22, drop: 'machado' }),
-  rasteja: mob('Rasteja-Fumaça', 'Rastejador', 250, 60, 130, { w: 30, h: 11, speed: 135, coins: 10, drop: 'agulhas' }),
+  cinzeiro: mob('Cinzeiro Trôpego', 'Bucha de canhão', 170, 60, 110, { w: 18, h: 22, speed: 78, coins: 8, drop: 'agulhas' }),
+  braseiro: mob('Braseiro Oco', 'Intermediário', 430, 130, 165, { w: 20, h: 44, speed: 74, coins: 22, drop: 'machado' }),
+  rasteja: mob('Rasteja-Fumaça', 'Rastejador', 250, 60, 130, { w: 32, h: 20, speed: 125, coins: 10, drop: 'agulhas' }),
   gralha: mob('Gralha de Fuligem', 'Voador', 300, 70, 120, { w: 24, h: 18, speed: 120, coins: 12, drop: 'lanca' }),
   sino: mob('Sino-Fendido', 'Especialista', 820, 220, 200, { w: 34, h: 44, speed: 0, coins: 45, drop: 'lanca' }),
   sinoElite: mob('Sino-Fendido Ancestral', 'Mini-chefe de dungeon', 2800, 420, 230, { w: 44, h: 54, speed: 0, coins: 220 }),

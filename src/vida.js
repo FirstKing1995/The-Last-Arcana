@@ -11,7 +11,7 @@ import { rajada } from './audio.js';
 // Fontes de fogo do mapa: servem para luz, brasas e som. [dx, dy, raio, cor, força]
 export const FOGOS = {
   torch: [[0, -16, 54, '#f08a44', 0.72]], velas: [[0, -10, 34, '#ffb060', 0.6]], candelabro: [[0, -38, 46, '#ffb060', 0.62]], lustre: [[0, 42, 62, '#ffb868', 0.7]], altar: [[0, -24, 36, '#ffb060', 0.55]],
-  lampiao: [[-11, -50, 60, '#ffa850', 0.8]], suporte: [[4, -10, 44, '#ffa850', 0.65]], forjaria: [[24, -16, 48, '#ff8a40', 0.75]],
+  lampiao: [[-11, -50, 60, '#ffa850', 0.8]], suporte: [[4, -10, 44, '#ffa850', 0.65]], forjaria: [[12, -20, 56, '#ff8a40', 0.8]], barraca: [[-22, -44, 30, '#ffb060', 0.6]],
 };
 export function fogos(level) {
   if (level.fogos) return level.fogos;

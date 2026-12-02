@@ -413,7 +413,7 @@ export class World {
     sfx.rest();
     this.fx.burst(p.cx(), p.cy(), 24, '#d9b58a', 70, 0.8, -30, 2);
     const cp = fromPortal ? this.interactables.find((i) => i.id === 'cinzeiral') : this.checkpoint;
-    p.x = cp.x - p.w / 2 - 20; p.y = cp.y - p.h; p.vx = p.vy = 0;
+    p.x = cp.x - p.w / 2 - 20; p.y = cp.y - p.h; p.vx = p.vy = 0; p.semQueda = true;
     this.snapCamera();
     this.toast(fromPortal ? 'A cinza te leva de volta a Cinzeiral' : `Selo de Retorno: ${cp.name}`);
   }

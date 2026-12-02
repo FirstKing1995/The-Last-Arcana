@@ -34,6 +34,13 @@ function fit() {
   if (game.world) game.world.snapCamera();
 }
 window.addEventListener('resize', () => fit());
+// iPhone ignora user-scalable=no: bloqueia pinça, toque duplo e zoom de gesto aqui
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+let ultimoToque = 0;
+document.addEventListener('touchend', (e) => { const t = Date.now(); if (t - ultimoToque < 320 && !e.target.closest('input, textarea')) e.preventDefault(); ultimoToque = t; }, { passive: false });
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => fit());
 window.addEventListener('orientationchange', () => setTimeout(fit, 200));
 const game = { state: 'title', world: null, time: 0, deathT: 0 };
 window.__game = game; // usado pelos testes automatizados

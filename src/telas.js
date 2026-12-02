@@ -21,14 +21,26 @@ export function setupTelas(a) {
   tela('opcoes', `<div class="painel">${cantos}<h2 class="tt">OPÇÕES</h2><div class="ops"></div><div class="linhabt"></div></div>`);
   tela('controles', `<div class="painel">${cantos}<h2 class="tt">CONTROLES</h2><div class="cs"></div><div class="linhabt"></div></div>`);
   tela('morte', '<h2>VOCÊ SE DESFEZ</h2><p></p>');
+  // tela cheia: Android usa a API; o iPhone só abre sem barras quando o jogo é instalado na tela de início
+  const c = el('div', '', `<div class="painel">${cantos}<h2 class="tt">TELA CHEIA NO IPHONE</h2><p style="margin:0">O Safari do iPhone não deixa um site ocupar a tela toda. Instalado na tela de início, o jogo abre sem barras, deitado e em tela cheia:</p><ol><li>Toque em <b>Compartilhar</b> (o quadrado com a seta, embaixo ou em cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Abra o <b>Last Arcana</b> pelo ícone novo.</li></ol><div class="linhabt"></div></div>`); c.id = 'cheia'; document.body.appendChild(c);
+  c.querySelector('.linhabt').appendChild(bot('Entendi', () => c.classList.remove('on'), 'peq'));
+  const b = el('button', 'bt-cheia'); b.setAttribute('aria-label', 'Tela cheia'); b.onclick = (e) => { e.preventDefault(); telaCheia(); }; document.body.appendChild(b);
+  const ve = () => b.classList.toggle('mostra', !instalado() && !document.fullscreenElement && (pilha[pilha.length - 1] === 'titulo' || pilha[pilha.length - 1] === 'pausa'));
+  setInterval(ve, 500);
   tela('dific', `<div class="painel">${cantos}<h2 class="tt">COMO VOCÊ QUER CAMINHAR?</h2><div class="difs"></div><div class="linhabt"></div></div>`);
   T.dific.querySelector('.linhabt').appendChild(bot('Voltar', volta, 'peq'));
   T.morte.appendChild(bot('Levantar da cinza', () => acoes.renascer()));
   const p = T.pausa.querySelector('.painel');
-  for (const [l, f, c] of [['Continuar', () => acoes.continuar()], ['Inventário', () => acoes.inventario()], ['Mapa', () => acoes.mapa()], ['Opções', () => abre('opcoes')], ['Controles', () => abre('controles')], ['Voltar ao título', () => acoes.titulo(), 'perigo']]) p.appendChild(bot(l, f, c || ''));
+  for (const [l, f, c] of [['Continuar', () => acoes.continuar()], ['Inventário', () => acoes.inventario()], ['Mapa', () => acoes.mapa()], ['Tela cheia', () => telaCheia()], ['Opções', () => abre('opcoes')], ['Controles', () => abre('controles')], ['Voltar ao título', () => acoes.titulo(), 'perigo']]) p.appendChild(bot(l, f, c || ''));
   const fecha = (id) => { const l = T[id].querySelector('.linhabt'); l.appendChild(bot('Voltar', volta, 'peq')); };
   fecha('controles'); fecha('opcoes');
   T.opcoes.querySelector('.linhabt').prepend(bot('Editar botões do celular', () => { const antes = pilha.slice(); some(); editarBotoes(() => { pilha = antes.slice(0, -1); abre('opcoes'); }); }, 'peq edt'));
+}
+const ios = () => /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+export function telaCheia() {
+  const d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (req && !ios()) { try { const p = req.call(d, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (_) {} }).catch(() => document.getElementById('cheia').classList.add('on')); } catch (_) { document.getElementById('cheia').classList.add('on'); } } else document.getElementById('cheia').classList.add('on');
 }
 export function abre(id) { for (const k in T) T[k].classList.remove('on'); if (pilha[pilha.length - 1] !== id) pilha.push(id); T[id].classList.add('on'); foco = -1; if (id === 'opcoes') opcoes(); if (id === 'controles') T.controles.querySelector('.cs').innerHTML = (Input.touchMode ? TOQUE : CONTROLES).map(([k, d]) => `<div><kbd>${k}</kbd><span>${d}</span></div>`).join(''); if (id === 'titulo') titulo(); }
 export function volta() { pilha.pop(); const a = pilha[pilha.length - 1]; if (a) { pilha.pop(); abre(a); } else { some(); acoes.continuar(); } }

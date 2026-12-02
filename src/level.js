@@ -74,10 +74,10 @@ export class Level {
     this.spawn('fauna', 25, 48, { kind: 'lagarto' });
 
     // A02 Cinzeiral: povoado seguro
-    this.prop('casa1', 44, G); this.prop('casa2', 56, G); this.prop('forjaria', 65, G); this.prop('casa1', 74, G, { flip: 1 });
+    this.prop('casa1', 44, G); this.prop('casa2', 55, G); this.prop('barraca', 60.5, G); this.prop('forjaria', 67, G); this.prop('casa1', 76, G, { flip: 1 });
     this.prop('bellpost', 39, G); this.prop('bellpost', 78, G); this.prop('fallenbell', 53, G);
     this.spawn('shrine', 48, G, { id: 'cinzeiral', name: 'Pira de Cinzeiral' });
-    this.spawn('elion', 52, G); this.spawn('morren', 60, G); this.spawn('ysara', 63, G);
+    this.spawn('elion', 51, G); this.spawn('morren', 59, G); this.spawn('ysara', 64, G);
     this.spawn('chest', 40, G, { id: 'inicial', reward: 'weapon', weapon: 'lanca' });
     this.spawn('herb', 55, G, { id: 'flor1', herb: 'flor' });
     this.spawn('pot', 45, G, { id: 'v1' }); this.spawn('pot', 71, G, { id: 'v2' }); this.spawn('crate', 50, G, { id: 'v3' });
@@ -87,7 +87,7 @@ export class Level {
     this.ground(94, 102, 48); this.fill(107, 112, G, G + 1, '.');
     this.spawn('cinzeiro', 89, G, { patrol: this.patrol(86, 92) });
     this.spawn('cinzeiro', 110, G + 2, { patrol: this.patrol(108, 111) });
-    this.spawn('cinzeiro', 98, 48); this.spawn('gralha', 103, G); this.spawn('cinzeiro', 116, G);
+    this.spawn('cinzeiro', 98, 48); this.spawn('cinzeiro', 116, G);
     this.prop('fallenbell', 84, G); this.prop('fallenbell', 99, 48); this.prop('bellpost', 115, G); this.prop('column', 105, G, { broken: 1 }); this.prop('deadtree', 91, G);
     this.spawn('herb', 97, 48, { id: 'flor2', herb: 'flor' }); this.spawn('pot', 101, 48, { id: 'v4' });
 
@@ -105,7 +105,7 @@ export class Level {
     // B05 Ruínas: bifurcação (telhados acima, poço abaixo, torre fechada à frente)
     this.prop('column', 157, G, { broken: 1 }); this.prop('bellpost', 173, G); this.prop('deadtree', 179, G, { v: 1 });
     this.spawn('cinzeiro', 170, G, { patrol: this.patrol(166, 176) });
-    this.spawn('braseiro', 178, G, { patrol: this.patrol(174, 181) }); this.spawn('gralha', 168, G);
+    this.spawn('braseiro', 178, G, { patrol: this.patrol(174, 181) });
     this.fill(190, 199, 10, G - 1, '#');                  // muralha do campanário: não se escala
     this.carve(190, 199, 46, 49); this.fill(191, 191, 46, 49, 'H'); // portão do atalho permanente
     this.spawn('sign', 188, G, { id: 'portao' });
@@ -119,8 +119,8 @@ export class Level {
     this.spawn('stone', 187, 27, { id: 'mirante' });
     this.spawn('chest', 184, 27, { id: 'mirante', reward: 'coins', amount: 120 });
     this.spawn('cinzeiro', 178, 41, { patrol: this.patrol(175, 180) });
-    this.spawn('gralha', 171, 32);
-    this.spawn('braseiro', 168, 32, { elite: 1 }); this.spawn('gralha', 174, 32);
+   
+    this.spawn('braseiro', 168, 32, { elite: 1 });
     // B07 Poço de Serviço: a entrada real, sob as tábuas
     this.carve(183, 187, G, 77); this.plat(183, 187, G); this.plat(184, 186, 52); this.shaftPlats(183, 187, 54, 76);
     this.prop('wellframe', 185, G);
@@ -154,8 +154,8 @@ export class Level {
     this.carve(84, 130, 84, 93); this.shaftPlats(84, 88, 79, 92);
     this.fill(98, 99, 89, 93, '#'); this.fill(112, 113, 88, 93, '#');
     this.plat(94, 96, 91); this.plat(102, 105, 90); this.plat(107, 110, 90); this.plat(115, 118, 91);
-    this.spawn('rasteja', 92, 94); this.spawn('gralha', 106, 94); this.spawn('cinzeiro', 122, 94, { patrol: this.patrol(118, 127) });
-    this.spawn('braseiro', 126, 94, { elite: 1 }); this.spawn('rasteja', 110, 94); this.spawn('gralha', 120, 94);
+    this.spawn('rasteja', 92, 94); this.spawn('cinzeiro', 122, 94, { patrol: this.patrol(118, 127) });
+    this.spawn('braseiro', 126, 94, { elite: 1 }); this.spawn('rasteja', 110, 94);
     this.spawn('herb', 104, 94, { id: 'sal2', herb: 'salvia' }); this.prop('torch', 101, 86); this.prop('torch', 121, 87); this.prop('ossos', 126, 94); this.prop('gaiola', 106, 88); this.prop('estatua', 92, 94);
     // C12 Mecanismo dos Sinos: duas alavancas de sino abrem a comporta (sem item, sem Arcano)
     this.carve(131, 166, 82, 93); this.fill(130, 130, 84, 89, '#');
@@ -163,19 +163,19 @@ export class Level {
     this.plat(139, 142, 91); this.plat(144, 147, 88); this.plat(150, 153, 87); this.plat(156, 159, 84);
     this.spawn('lever', 146, 88, { id: 'mec1' }); this.spawn('lever', 158, 84, { id: 'mec2' });
     this.prop('engrenagem', 151, 92, { scale: 1.2 }); this.prop('janela', 140, 90); this.prop('janela', 161, 90); this.spawn('braseiro', 161, 94, { patrol: this.patrol(155, 163) });
-    this.spawn('cinzeiro', 152, 94); this.spawn('gralha', 148, 94); this.spawn('cinzeiro', 158, 94);
+    this.spawn('cinzeiro', 152, 94); this.spawn('cinzeiro', 158, 94);
     this.fill(167, 167, 82, 89, '#'); this.fill(167, 167, 90, 93, 'M');
     this.spawn('sign', 165, 94, { id: 'comporta' });
     // C13 Cisterna de Fuligem: por cima, rota segura; no fundo, risco e recompensa
     this.carve(168, 206, 84, 97); this.fill(168, 173, 94, 97, '#'); this.fill(200, 206, 94, 97, '#');
     this.plat(176, 179, 93); this.plat(183, 186, 92); this.plat(190, 193, 92); this.plat(196, 198, 93); this.plat(174, 175, 96); this.plat(198, 199, 96);
-    this.spawn('rasteja', 181, 98); this.spawn('cinzeiro', 189, 98); this.spawn('gralha', 188, 98);
-    this.spawn('rasteja', 186, 98, { elite: 1 }); this.spawn('cinzeiro', 192, 98); this.spawn('gralha', 180, 98); this.spawn('braseiro', 203, 94);
+    this.spawn('rasteja', 181, 98); this.spawn('cinzeiro', 189, 98);
+    this.spawn('rasteja', 186, 98, { elite: 1 }); this.spawn('cinzeiro', 192, 98); this.spawn('braseiro', 203, 94);
     this.spawn('chest', 194, 98, { id: 'fosso', reward: 'coins', amount: 160 });
     this.spawn('herb', 178, 98, { id: 'liq3', herb: 'liquen' }); this.prop('torch', 171, 89); this.prop('torch', 203, 89); this.prop('janela', 187, 90); this.prop('ossos', 184, 98);
     // C14 Galeria das Correntes: subida de volta à luz
     this.carve(207, 232, 82, 93); this.spawn('braseiro', 216, 94, { patrol: this.patrol(212, 221) });
-    this.spawn('braseiro', 223, 94, { elite: 1 }); this.spawn('cinzeiro', 211, 94); this.spawn('gralha', 218, 94);
+    this.spawn('braseiro', 223, 94, { elite: 1 }); this.spawn('cinzeiro', 211, 94);
     this.carve(226, 231, G, 81); this.plat(226, 231, G); this.shaftPlats(226, 231, 53, 92);
     for (const x of [210, 219]) this.prop('gaiola', x, 87 + (x % 2));
     this.prop('sinao', 214, 90); this.prop('estandarte', 224, 88);
@@ -184,7 +184,7 @@ export class Level {
     // ================= SETOR D: acesso profundo =================
     // D15 Pátio do Sino-Fendido (especialista) e o portão do atalho
     this.spawn('lever', 202, G, { id: 'portao' });
-    this.spawn('sino', 214, G); this.spawn('cinzeiro', 208, G); this.spawn('gralha', 221, G);
+    this.spawn('sino', 214, G); this.spawn('cinzeiro', 208, G);
     this.spawn('rasteja', 222, G); this.spawn('braseiro', 229, G);
     this.prop('fallenbell', 206, G); this.prop('column', 224, G, { broken: 1 }); this.prop('estatua', 231, G); this.prop('ossos', 211, G); this.prop('bellpost', 234, G);
     this.spawn('herb', 218, G, { id: 'flor3', herb: 'flor' });
@@ -192,8 +192,8 @@ export class Level {
     this.fill(263, W - 1, TOP, H - 1, '#');
     this.plat(240, 244, 47); this.fill(248, 253, 44, 45, '#'); this.plat(256, 259, 41); this.plat(250, 253, 38);
     this.fill(241, 246, 35, 36, '#'); this.plat(248, 251, 32); this.plat(254, 257, 29); this.fill(259, 262, 26, 27, '#'); this.plat(257, 260, 23);
-    this.spawn('gralha', 251, 38); this.spawn('gralha', 249, 32); this.spawn('cinzeiro', 244, 35);
-    this.spawn('cinzeiro', 250, 44); this.spawn('gralha', 252, 44, { elite: 1 });
+    this.spawn('cinzeiro', 244, 35);
+    this.spawn('cinzeiro', 250, 44);
     // D17 Escadaria: sem inimigos, com o marco de retorno
     this.prop('column', 268, TOP); this.prop('column', 278, TOP, { broken: 1 }); this.prop('bellpost', 273, TOP);
     this.spawn('shrine', 284, TOP, { id: 'campanario', name: 'Pira do Campanário' });
@@ -207,7 +207,7 @@ export class Level {
     this.fill(305, 305, 0, 17, '#');
     this.plat(318, 322, 19); this.plat(345, 349, 18); this.plat(373, 377, 19);
     this.prop('column', 312, TOP, { broken: 1 }); this.prop('column', 382, TOP, { broken: 1 });
-    this.prop('bigbell', 347, TOP); this.prop('ashcircle', 318, TOP);
+    this.prop('ashcircle', 318, TOP);
     this.spawn('boss', 354, TOP);
     this.spawn('bigbell', 347, TOP, { id: 'revanche' });
     this.spawn('portal', 386, TOP, { id: 'portal' });
@@ -240,8 +240,8 @@ export class Level {
     P('cruz', 18, 88, 166, 216, [276, TOP]);
     P('lanca', [21, 49], [96, 48], 220, [275, TOP], [330, TOP], [359, TOP, { flip: 1 }]);
     P('cerca', 37, [82, G], 158, 228, [266, TOP]);
-    P('placa', 38, 181); P('lampiao', 51, [69, G, { flip: 1 }], 119, [281, TOP], [288, TOP, { flip: 1 }]);
-    P('carroca', 80, 104, 203); P('lenha', 68, 172); P('barrilq', 71, 106, 179, [201, 94]); P('varal', 60, 177);
+    P('placa', 38, 181); P('lampiao', 49.5, [72, G, { flip: 1 }], 119, [281, TOP], [288, TOP, { flip: 1 }]);
+    P('carroca', 80, 104, 203); P('lenha', 172); P('barrilq', 106, 179, [201, 94]); P('varal', 177);
     P('entulho', 113, 246, [309, TOP], [365, TOP], [380, TOP, { flip: 1 }]); P('gelo', 27, 101, 258, [277, TOP], [341, TOP], [371, TOP]);
     P('moita', 13, 84, 157, 225, [269, TOP], [325, TOP]); P('cabeca', [337, TOP], [116, 94], [231, 94]);
     // ---- adereços de dentro ----
