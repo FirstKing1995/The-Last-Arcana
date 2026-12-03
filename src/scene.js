@@ -69,19 +69,24 @@ export function backdrop(ctx, cam, time, world) {
   if (img.torres.height > 4) { ctx.globalAlpha = 0.82; strip(ctx, img.torres, cam.x, 0.16, ty - img.torres.height / S, 1); ctx.globalAlpha = 1; ctx.fillStyle = '#2d3138'; ctx.fillRect(0, ty - 1, VW, VH); }
   haze(ctx, ty - 110, ty + 10, '150,104,92', 0.5);
   fog(ctx, cam, time, ty - 60, 0.2, 0.8, 5);
-  const ry = 262 - dy * 0.36, alto = Math.max(0, Math.min(1, (cam.x - 3980) / 260)); // no alto do campanário entram os arcos quebrados
+  const ry = 262 - dy * 0.36, alto = Math.max(0, Math.min(1, (cam.x - 3980) / 260)); // no alto do campanário entram os painéis do Pedro // no alto do campanário entram os arcos quebrados
   if (alto < 1 && img.ruinas.height > 4) { ctx.globalAlpha = 1 - alto; strip(ctx, img.ruinas, cam.x, 0.4, ry - img.ruinas.height / S, 1); ctx.fillStyle = '#0d0e12'; ctx.fillRect(0, ry - 1, VW, Math.max(0, VH - ry + 1)); ctx.globalAlpha = 1; }
   if (alto > 0 && img.fundo_arena.height > 4) {
-    // painel pintado do Pedro: arcos de acesso na subida e o salão do grande sino na arena
-    const by = 22 * TILE - cam.y + 10, k = 0.66, arena = Math.max(0, Math.min(1, (cam.x - 4700) / 260));
+    // painel do Pedro: Fundação do Santuário (faixa de baixo) → Acesso dos Arcos (de cima) → arena (do meio)
+    const by = 22 * TILE - cam.y + 10, k = 0.66, c = cam.x + VW / 2, sm = (a, b) => Math.max(0, Math.min(1, (c - a) / (b - a)));
+    const arcos = sm(322 * TILE - 120, 322 * TILE + 120), arena = sm(385 * TILE - 140, 385 * TILE + 100);
     ctx.imageSmoothingEnabled = true;
-    for (const [im, a] of [[img.fundo_arcos, 1 - arena], [img.fundo_arena, arena]]) {
-      if (a <= 0) continue;
-      const h = im.height / S * k, w = im.width / S * k; let x = -(((cam.x - 4000) * 0.3) % w + w) % w;
+    for (const [im, a, x0] of [[img.fundo_santuario, 1 - arcos, 263], [img.fundo_arcos, arcos * (1 - arena), 323], [img.fundo_arena, arena, 386]]) {
+      if (a <= 0 || im.height < 4) continue;
+      const h = im.height / S * k, w = im.width / S * k; let x = -(((cam.x - x0 * TILE) * 0.3) % w + w) % w;
       ctx.globalAlpha = alto * a;
       for (; x < VW; x += w) ctx.drawImage(im, Math.round(x * S) / S, by - h * 0.93, w, h);
     }
     ctx.imageSmoothingEnabled = false;
+    // o painel não cobre a tela toda: o céu acima dele some num escuro suave, sem emenda
+    const topo = by - (img.fundo_santuario.height / S) * k * 0.93, gr = ctx.createLinearGradient(0, topo - 4, 0, topo + 60);
+    gr.addColorStop(0, '#0b0a10'); gr.addColorStop(1, 'rgba(11,10,16,0)');
+    ctx.globalAlpha = alto; ctx.fillStyle = '#0b0a10'; ctx.fillRect(0, 0, VW, Math.max(0, topo - 4)); ctx.fillStyle = gr; ctx.fillRect(0, topo - 4, VW, 64);
     ctx.globalAlpha = alto * 0.5; ctx.fillStyle = '#0b0a10'; ctx.fillRect(0, 0, VW, VH);
     ctx.globalAlpha = alto; ctx.fillStyle = '#0d0e12'; ctx.fillRect(0, by - 1, VW, Math.max(0, VH - by + 1)); ctx.globalAlpha = 1;
     fog(ctx, cam, time, by - 70, 0.3, 0.45 * alto, 7);

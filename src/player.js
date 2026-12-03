@@ -4,7 +4,7 @@ import { Input } from './input.js';
 import { sfx } from './audio.js';
 import { moveBody, overlap, GRAVITY, TILE } from './physics.js';
 import { PLAYER, POTIONS, POTION_IDS, ARCANA, WEAPONS, FISTS, ITEMS } from './data.js';
-import { Projectile, AshPatch } from './fx.js';
+import { Projectile, AshPatch, OndaSismica } from './fx.js';
 import { masteryLevel, weaponDamageMul } from './state.js';
 import { FRAMES } from './art.js';
 
@@ -173,6 +173,27 @@ export class Player {
   }
   agarra() { this.start('grabbed'); this.vx = this.vy = 0; this.healLeft = 0; this.setH(30); }
   arremessa(vx, vy, dano) { this.start('thrown'); this.vx = vx; this.vy = vy; this.arremessado = true; this.danoArremesso = dano; this.onGround = false; this.facing = -Math.sign(vx) || this.facing; }
+  // Último Badalo: preparo lento, impacto no chão, onda sísmica e recuperação
+  doSismo(mx, n) {
+    const W = this.weapon(), g = W.golpes[n], w = this.world;
+    if (this.vigor < g.folego) { w.toast('Fôlego insuficiente para o martelo', 1.2); sfx.guard(); return; }
+    this.aim(mx); this.spend(g.folego); this.vigorDelay = 0.9;
+    this.start('sismo'); this.golpe = n; this.bateu = false; this.combo = n === 0 ? 1 : 0; this.comboTimer = 1.1; this.cur = 'P';
+    this.vx = 0; sfx.charge(); this.squash(0.92, 1.08);
+  }
+  bateSismo() {
+    const W = this.weapon(), g = W.golpes[this.golpe], w = this.world, f = this.facing, mul = this.damageMul();
+    const gx = this.cx() + f * 22, gy = this.feet();
+    this.hitBox({ x: f > 0 ? this.cx() : this.cx() - 46, y: this.y - 10, w: 46, h: this.h + 10 }, 'heavy', g.dmg, W.posture[this.golpe] * 2);
+    for (const e of this.hitSet) e.atordoa && e.atordoa(g.onda.stun * 0.8);
+    const o = g.onda, chao = w.level.solid(Math.floor(gx / TILE), Math.floor((gy + 2) / TILE)) || w.level.oneway(Math.floor(gx / TILE), Math.floor((gy + 2) / TILE));
+    if (chao) for (const d of o.dois ? [-1, 1] : [f]) w.fx.add(new OndaSismica(gx, gy, d, Math.round(o.dmg * mul), o));
+    w.shake = Math.max(w.shake, 5 + this.golpe * 2); w.hitstop = Math.max(w.hitstop, 0.05);
+    w.fx.shockRing(gx, gy); w.fx.dust(gx, gy, 0, 10 + this.golpe * 6); w.fx.rachar(gx, gy, 18 + this.golpe * 10);
+    for (let i = 0; i < 10 + this.golpe * 6; i++) w.fx.parts.push({ x: gx + (Math.random() - 0.5) * 16, y: gy - 2, vx: (Math.random() - 0.5) * 160, vy: -80 - Math.random() * 160, life: 0.6, max: 0.6, color: Math.random() < 0.5 ? '#6a6460' : '#3a3634', grav: 520, size: Math.random() < 0.4 ? 2 : 1 });
+    sfx.heavy(); sfx.explode(); sfx.bell(70 + this.golpe * 8, 0.12);
+    this.squash(1.2, 0.82);
+  }
   onPerfectDodge() {
     const w = this.world;
     w.addMastery(2, 'perfect');
@@ -391,7 +412,7 @@ export class Player {
     const ab = ARCANA[a].abilities[0];
     if (this.mastery(a) < ab.mastery) return w.toast(`${ab.name}: requer Maestria I`);
     if (this.cooldowns[a] > 0) return w.toast(`${ab.name}: recarga ${this.cooldowns[a].toFixed(1)} s`);
-    if (this.foco < ab.foco) return w.toast('Foco insuficiente');
+    if (this.foco < ab.foco) return w.toast('ECO insuficiente');
     this.foco -= ab.foco;
     this.cooldowns[a] = ab.cd * (this.mastery(a) >= 4 ? 0.95 : 1);
     this.start('ability'); sfx.dodge(); sfx.fire();
@@ -401,7 +422,7 @@ export class Player {
   tryDrink() {
     const w = this.world, id = this.prog.potion;
     if (this.drinkCd > 0) return;
-    if (this.flasks[id] <= 0) return w.toast(this.potions > 0 ? `Sem ${POTIONS[id].name}: troque o tipo` : 'Sem frascos: descanse numa pira');
+    if (this.flasks[id] <= 0) return w.toast(this.potions > 0 ? `Sem ${POTIONS[id].name}: troque o tipo` : 'Sem frascos: descanse num braseiro');
     this.start('heal'); this.drinking = id; this.healUsed = false; this.healStarted = false;
   }
   nextPotion() {
@@ -499,6 +520,7 @@ export class Player {
     if (best && Math.sign(best.cx() - this.cx()) === -this.facing && bd < 26) this.facing = -this.facing;
   }
   doLight(mx = 0, kind) {
+    if (this.weapon().sismo && !kind) return this.doSismo(mx, this.combo % 2 === 1 && this.comboTimer > 0 ? 1 : 0);
     const W = this.weapon(), C = this.combos();
     this.aim(mx);
     this.spend(Math.max(3, PLAYER.light.cost + W.cost));
@@ -609,6 +631,7 @@ export class Player {
         if (this.t > 0.2 && Math.random() < 0.5) w.fx.charge(this.cx() - this.facing * 8, this.y - 2, this.t >= maxC - 0.1 ? '#ffd27a' : '#c8b8a0');
         if ((released && this.t >= P.heavy.minCharge * 0.75 / W.speed) || this.t >= maxC) {
           this.charged = this.t >= maxC - 0.01;
+          if (W.sismo) { this.action = null; this.doSismo(mx, this.charged ? 2 : 1); break; }
           this.spend(this.charged ? P.heavy.costCharged : P.heavy.cost);
           this.start('heavy'); this.cur = 'P';
           this.aim(mx);
@@ -627,6 +650,20 @@ export class Player {
         }
         if (this.cancels(mx, 0.26)) return;
         if (this.t >= 0.46 / Math.max(0.8, W.speed)) this.action = null;
+        break;
+      }
+      case 'sismo': {
+        const g = W.golpes[this.golpe];
+        this.vx *= Math.pow(0.0005, dt);
+        if (!this.bateu) {
+          if (Math.random() < 0.4) w.fx.charge(this.cx() - this.facing * 6, this.y - 6, this.golpe === 2 ? '#ffd27a' : '#c8b8a0');
+          if (this.t >= g.prep) { this.bateu = true; this.t = 0; this.bateSismo(); }
+          if (Input.pressed('dodge') && this.vigor > 0 && this.t < g.prep * 0.7) { Input.consume('dodge'); this.action = null; this.doDodge(mx); }
+        } else {
+          if (this.t > g.rec * 0.75 && Input.pressed('light', 0.25) && this.golpe === 0) { Input.consume('light'); this.doSismo(mx, 1); return; }
+          if (this.cancels(mx, g.rec * 0.85)) return;
+          if (this.t >= g.rec) this.action = null;
+        }
         break;
       }
       case 'plunge':
@@ -794,6 +831,7 @@ export class Player {
       case 'light': { const g = G[this.cur]; n = g.an; f = at(g.tl, t * sp); break; }
       case 'heavyCharge': n = 'pesado'; f = t < 0.08 ? 1 : 2; break;
       case 'heavy': n = 'pesado'; f = at(HEAVY_TL, t); break;
+      case 'sismo': { const g = this.weapon().golpes ? this.weapon().golpes[this.golpe] : { prep: 0.4, rec: 0.4 }; n = 'pesado'; f = !this.bateu ? 1 + Math.min(1, t / g.prep) * 2.5 : Math.min(8, 4 + t / g.rec * 4.5); break; }
       case 'plunge': n = 'air'; fps = 10; break;
       case 'plungeEnd': n = 'land'; f = 1 + t * 10; break;
       case 'dodge': n = 'roll'; f = this.freeRoll ? 3 + t / PLAYER.dodge.dur * 6 : 1 + t / PLAYER.dodge.dur * 7.5; break;

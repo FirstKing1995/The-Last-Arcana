@@ -6,8 +6,8 @@ import { S, r2, canvas } from './hd.js';
 
 export const img = {};
 const LIST = {
-  h_errante: 'sprites/h_errante.webp', h_fio: 'sprites/h_fio.webp', h_lanca: 'sprites/h_lanca.webp', h_machado: 'sprites/h_machado.webp', h_agulhas: 'sprites/h_agulhas.webp', h_ruptura: 'sprites/h_ruptura.webp',
-  atlas: 'cena/atlas.webp', ceu: 'cena/ceu.webp', torres: 'cena/torres.webp', ruinas: 'cena/ruinas.webp', parede: 'cena/parede.webp', rocha: 'cena/rocha.webp', tijolo: 'cena/tijolo.webp', telha: 'cena/telha.webp', arena: 'cena/arena.webp', fundo_arena: 'cena/fundo_arena.webp', fundo_arcos: 'cena/fundo_arcos.webp', capa: 'cena/capa.webp',
+  h_errante: 'sprites/h_errante.webp', h_fio: 'sprites/h_fio.webp', h_lanca: 'sprites/h_lanca.webp', h_machado: 'sprites/h_machado.webp', h_agulhas: 'sprites/h_agulhas.webp', h_ruptura: 'sprites/h_ruptura.webp', h_badalo: 'sprites/h_badalo.webp',
+  atlas: 'cena/atlas.webp', ceu: 'cena/ceu.webp', torres: 'cena/torres.webp', ruinas: 'cena/ruinas.webp', parede: 'cena/parede.webp', rocha: 'cena/rocha.webp', tijolo: 'cena/tijolo.webp', telha: 'cena/telha.webp', arena: 'cena/arena.webp', fundo_arena: 'cena/fundo_arena.webp', fundo_arcos: 'cena/fundo_arcos.webp', fundo_santuario: 'cena/fundo_santuario.webp', piso_esq: 'cena/piso_esq.png', piso_meio: 'cena/piso_meio.png', piso_dir: 'cena/piso_dir.png', capa: 'cena/capa.webp',
 };
 let done = 0;
 export const progress = { f: 0 };

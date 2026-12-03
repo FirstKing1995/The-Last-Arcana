@@ -2,7 +2,7 @@ import { TILE } from './physics.js';
 
 // Região 1 — Vale das Cinzas (AREA_01). 18 salas em quatro setores + arena, conforme o dossiê da área.
 // As salas novas são PROPOSTA de protótipo; a Cripta do Campanário (4 salas, opcional) foi preservada como estava.
-export const W = 394;
+export const W = 474;
 export const H = 104;
 const G = 50;              // piso da superfície
 const CX = 30, CY = 32;    // deslocamento da cripta em relação ao mapa antigo
@@ -19,8 +19,8 @@ export const ROOMS = [
   ['C12', 'Mecanismo dos Sinos', 'C', 131, 82, 166, 93], ['C13', 'Cisterna de Fuligem', 'C', 167, 84, 206, 97],
   ['C14', 'Galeria das Correntes', 'C', 207, 50, 232, 93],
   ['D15', 'Pátio do Sino-Fendido', 'D', 200, 36, 236, 49], ['D16', 'Subida Externa Quebrada', 'D', 237, 18, 262, 49],
-  ['D17', 'Escadaria do Campanário', 'D', 263, 8, 290, 21], ['D18', 'Antecâmara', 'D', 291, 14, 305, 21],
-  ['ARENA', 'Campanário Caído', 'ARENA', 306, 6, 389, 21],
+  ['D17', 'Fundação do Santuário', 'D', 263, 8, 322, 21], ['D18', 'Acesso dos Arcos', 'D', 323, 4, 384, 21],
+  ['ARENA', 'Campanário Caído', 'ARENA', 385, 6, 470, 21],
   ['S1', 'Sala sob a Passagem', 'SEGREDO', 119, 74, 127, 77], ['S2', 'Nicho dos Telhados', 'SEGREDO', 160, 28, 165, 31],
   ['X1', 'Cripta: Sinos Falsos', 'CRIPTA', 131, 50, 162, 63], ['X2', 'Cripta: Cinza Soprada', 'CRIPTA', 101, 58, 130, 63],
   ['X3', 'Cripta: Passagem do Atalho', 'CRIPTA', 71, 51, 100, 63], ['X4', 'Cripta: Sino-Fendido', 'CRIPTA', 40, 55, 70, 63],
@@ -29,7 +29,7 @@ export const ROOMS = [
 export class Level {
   constructor() {
     this.g = Array.from({ length: H }, () => Array(W).fill('.'));
-    this.spawns = []; this.props = []; this.caves = []; this.ver = 0; this.mats = []; this.backs = []; this.posts = []; this.walls = [];
+    this.spawns = []; this.props = []; this.caves = []; this.water = []; this.traps = []; this.ver = 0; this.mats = []; this.backs = []; this.posts = []; this.walls = [];
     this.build();
   }
 
@@ -54,6 +54,7 @@ export class Level {
     let k = 0;
     for (let y = yTop; y <= yBot; y += 3, k++) this.plat(k % 2 ? mid : x0, k % 2 ? x1 : mid, y);
   }
+  trap(tipo, x, y, dir, o = {}) { (this.traps = this.traps || []).push({ tipo, x: x * TILE + TILE / 2, y: y * TILE, dir, ...o }); this.prop(o.estatua || 'estatua_fogo', x, y, { flip: dir < 0 ? 1 : 0 }); }
   spawn(type, x, y, extra = {}) { this.spawns.push({ type, x: x * TILE + TILE / 2, y: y * TILE, ...extra }); }
   prop(type, x, y, extra = {}) { this.props.push({ type, x: x * TILE + TILE / 2, y: y * TILE, ...extra }); }
   patrol(a, b) { return [a * TILE + TILE / 2, b * TILE + TILE / 2]; }
@@ -76,7 +77,7 @@ export class Level {
     // A02 Cinzeiral: povoado seguro
     this.prop('casa1', 44, G); this.prop('casa2', 55, G); this.prop('barraca', 60.5, G); this.prop('forjaria', 67, G); this.prop('casa1', 76, G, { flip: 1 });
     this.prop('bellpost', 39, G); this.prop('bellpost', 78, G); this.prop('fallenbell', 53, G);
-    this.spawn('shrine', 48, G, { id: 'cinzeiral', name: 'Pira de Cinzeiral' });
+    this.spawn('shrine', 48, G, { id: 'cinzeiral', name: 'Braseiro de Cinzeiral' });
     this.spawn('elion', 51, G); this.spawn('morren', 59, G); this.spawn('ysara', 64, G);
     this.spawn('chest', 40, G, { id: 'inicial', reward: 'weapon', weapon: 'lanca' });
     this.spawn('herb', 55, G, { id: 'flor1', herb: 'flor' });
@@ -159,7 +160,7 @@ export class Level {
     this.spawn('herb', 104, 94, { id: 'sal2', herb: 'salvia' }); this.prop('torch', 101, 86); this.prop('torch', 121, 87); this.prop('ossos', 126, 94); this.prop('gaiola', 106, 88); this.prop('estatua', 92, 94);
     // C12 Mecanismo dos Sinos: duas alavancas de sino abrem a comporta (sem item, sem Arcano)
     this.carve(131, 166, 82, 93); this.fill(130, 130, 84, 89, '#');
-    this.spawn('shrine', 134, 94, { id: 'fundacoes', name: 'Pira das Fundações' });
+    this.spawn('shrine', 134, 94, { id: 'fundacoes', name: 'Braseiro das Fundações' });
     this.plat(139, 142, 91); this.plat(144, 147, 88); this.plat(150, 153, 87); this.plat(156, 159, 84);
     this.spawn('lever', 146, 88, { id: 'mec1' }); this.spawn('lever', 158, 84, { id: 'mec2' });
     this.prop('engrenagem', 151, 92, { scale: 1.2 }); this.prop('janela', 140, 90); this.prop('janela', 161, 90); this.spawn('braseiro', 161, 94, { patrol: this.patrol(155, 163) });
@@ -194,23 +195,36 @@ export class Level {
     this.fill(241, 246, 35, 36, '#'); this.plat(248, 251, 32); this.plat(254, 257, 29); this.fill(259, 262, 26, 27, '#'); this.plat(257, 260, 23);
     this.spawn('cinzeiro', 244, 35);
     this.spawn('cinzeiro', 250, 44);
-    // D17 Escadaria: sem inimigos, com o marco de retorno
-    this.prop('column', 268, TOP); this.prop('column', 278, TOP, { broken: 1 }); this.prop('bellpost', 273, TOP);
-    this.spawn('shrine', 284, TOP, { id: 'campanario', name: 'Pira do Campanário' });
-    // D18 Antecâmara
-    this.fill(291, 305, 12, 13, '#'); this.caves.push([292, 14, 304, 21]); this.fill(291, 291, 12, 16, '#');
-    this.fill(304, 304, 18, 21, 'K'); this.spawn('sign', 302, TOP, { id: 'chefe' }); this.prop('janela', 297, 20); this.prop('estatua', 293, TOP); this.prop('estandarte', 294, 19);
-    this.spawn('stone', 297, TOP, { id: 'antessala' }); this.prop('torch', 301, 18);
+    // ===== As três salas finais (painel do Pedro): Fundação do Santuário → Acesso dos Arcos → arena do grande sino =====
+    // D17 Fundação do Santuário (faixa de baixo): braseiro de cura, altar elevado, saliências laterais e um vão no piso
+    this.spawn('shrine', 270, TOP, { id: 'campanario', name: 'Braseiro do Campanário' });
+    this.fill(287, 297, 20, 21, '#'); this.fill(289, 295, 19, 19, '#');           // altar em dois degraus
+    this.fill(280, 283, 17, 17, '#'); this.fill(301, 304, 17, 17, '#');           // saliências de pedra presas em vigas
+    this.fill(311, 314, TOP, TOP + 2, '.');                                       // vão no piso: 3 de fundo, dá para pular ou sair escalando
+    this.spawn('chest', 302, 17, { id: 'santuario', reward: 'coins', amount: 140 });
+    // D18 Acesso dos Arcos (faixa de cima): escada até a passarela sobre arcos, plataformas suspensas, estátuas de fogo
+    for (let i = 0; i < 4; i++) this.fill(329 + i, 329 + i, 21 - i, 21, '#');     // escada de subida
+    this.fill(333, 356, 17, 18, '#');                                             // passarela; por baixo dela passa o caminho de chão
+    for (let i = 0; i < 3; i++) this.fill(357 + i, 357 + i, 19 + i, 21, '#');     // escada de descida
+    this.plat(360, 363, 16); this.plat(366, 369, 14); this.plat(372, 375, 18);    // plataformas suspensas (rota de cima)
+    this.spawn('chest', 367, 14, { id: 'arcos', reward: 'coins', amount: 180 });
+    this.spawn('braseiro', 348, 17, { patrol: this.patrol(338, 354) }); this.spawn('cinzeiro', 344, TOP); this.spawn('rasteja', 368, TOP);
+    this.trap('fogo', 335, 17, 1, { estatua: 'estatua_fogo' });                   // varre a passarela
+    this.trap('fogo', 380, TOP, -1, { estatua: 'estatua_fogo2', fase: 1.6 });     // guarda a porta; deslize por baixo ou espere o ciclo
+    this.fill(383, 385, 0, 17, '#');                                              // torre: não dá para pular a porta
+    this.fill(384, 384, 18, 21, 'K'); this.spawn('sign', 382, TOP, { id: 'chefe' }); this.spawn('stone', 374, TOP, { id: 'antessala' });
 
-    // ================= ARENA: Campanário Caído (3,5 telas) =================
-    this.arena = { x0: 306 * TILE, x1: (W - 4) * TILE, gateX: 305, gateY: 18, trigger: 317 * TILE, floor: TOP, plats: [320, 347, 375] };
-    this.fill(305, 305, 0, 17, '#');
-    this.plat(318, 322, 19); this.plat(345, 349, 18); this.plat(373, 377, 19);
-    this.prop('column', 312, TOP, { broken: 1 }); this.prop('column', 382, TOP, { broken: 1 });
-    this.prop('ashcircle', 318, TOP);
-    this.spawn('boss', 354, TOP);
-    this.spawn('bigbell', 347, TOP, { id: 'revanche' });
-    this.spawn('portal', 386, TOP, { id: 'portal' });
+    // ================= ARENA: Campanário Caído (3,5 telas) — começa ao tocar o grande sino =================
+    this.arena = { x0: 386 * TILE, x1: (W - 4) * TILE, gateX: 385, gateY: 18, floor: TOP, plats: [400, 427, 455] };
+    this.plat(398, 402, 19); this.plat(425, 429, 18); this.plat(453, 457, 19);
+    this.prop('column', 392, TOP, { broken: 1 }); this.prop('column', 462, TOP, { broken: 1 });
+    this.spawn('boss', 434, TOP);
+    this.spawn('bigbell', 395, TOP, { id: 'sino' });
+    this.spawn('portal', 466, TOP, { id: 'portal' });
+
+    // ponte depois de Cinzeiral, com um córrego embaixo: os monstros não passam dela
+    this.fill(81, 87, G, G + 2, '.'); this.plat(81, 87, G); this.ponteX = 88 * TILE;
+    this.water = [[81, 87, (G + 3) * TILE - 4]];
 
     this.buildCrypt();
     this.dress();
@@ -224,11 +238,12 @@ export class Level {
     this.mat(122, 152, 38, 41, T); this.mat(122, 152, 38, 38, 'telha');
     this.mat(190, 199, 10, 45, T); this.mat(174, 181, 41, 42, 'telha'); this.mat(159, 174, 32, 33, 'telha'); this.mat(159, 166, 27, 27, 'telha'); this.mat(159, 159, 28, 31, T); this.mat(166, 166, 28, 31, T); this.mat(183, 188, 27, 28, 'telha');
     this.mat(248, 253, 44, 45, T); this.mat(241, 246, 35, 36, T); this.mat(259, 262, 26, 27, T); this.mat(263, 264, TOP, 49, T);
-    this.mat(291, 305, 0, 17, T); this.mat(118, 128, 70, 77, T); this.mat(111, 111, 68, 72, T); this.mat(98, 99, 89, 93, T); this.mat(112, 113, 88, 93, T); this.mat(130, 130, 84, 89, T); this.mat(167, 167, 82, 89, T); this.mat(168, 173, 94, 97, T); this.mat(200, 206, 94, 97, T);
+    this.mat(280, 304, 17, 21, T); this.mat(329, 359, 17, 21, T); this.mat(383, 385, 0, 17, T); this.post(280, 283, 17); this.post(301, 304, 17); this.post(334, 356, 17);
+    this.back(333, 356, 19, 21); this.mat(118, 128, 70, 77, T); this.mat(111, 111, 68, 72, T); this.mat(98, 99, 89, 93, T); this.mat(112, 113, 88, 93, T); this.mat(130, 130, 84, 89, T); this.mat(167, 167, 82, 89, T); this.mat(168, 173, 94, 97, T); this.mat(200, 206, 94, 97, T);
     for (const x of [79, 87, 95]) this.mat(X(x), X(x), Y(29), Y(31), T);
     for (const x of [100, 70, 40]) this.mat(X(x), X(x), Y(23), Y(28), T);
     // paredes de dentro
-    this.wall(122, 152, 42, 49, T); this.wall(292, 304, 14, 21, T); this.wall(183, 187, 50, 71, T); this.wall(150, 187, 72, 77, 'rocha'); this.wall(168, 206, 84, 97, 'rocha'); this.wall(226, 231, 50, 81, T);
+    this.wall(122, 152, 42, 49, T); this.wall(183, 187, 50, 71, T); this.wall(150, 187, 72, 77, 'rocha'); this.wall(168, 206, 84, 97, 'rocha'); this.wall(226, 231, 50, 81, T);
     // casas sob os telhados e torre quebrada da subida
     this.back(175, 180, 43, 49); this.back(160, 173, 34, 49); this.back(160, 165, 28, 31); this.back(249, 252, 46, 49); this.back(242, 245, 37, 49); this.back(259, 262, 28, 49);
     this.post(183, 188, 28);
@@ -242,7 +257,7 @@ export class Level {
     P('cerca', 37, [82, G], 158, 228, [266, TOP]);
     P('placa', 38, 181); P('lampiao', 49.5, [72, G, { flip: 1 }], 119, [281, TOP], [288, TOP, { flip: 1 }]);
     P('carroca', 80, 104, 203); P('lenha', 172); P('barrilq', 106, 179, [201, 94]); P('varal', 177);
-    P('entulho', 113, 246, [309, TOP], [365, TOP], [380, TOP, { flip: 1 }]); P('gelo', 27, 101, 258, [277, TOP], [341, TOP], [371, TOP]);
+    P('entulho', 113, 246, [309, TOP], [365, TOP], [380, TOP, { flip: 1 }]); P('gelo', 27, 101, 258, [277, TOP]);
     P('moita', 13, 84, 157, 225, [269, TOP], [325, TOP]); P('cabeca', [337, TOP], [116, 94], [231, 94]);
     // ---- adereços de dentro ----
     P('candelabro', 128, 144, [139, 78], [91, 78], [133, 94], [295, TOP], [X(16), Y(32)], [X(30), Y(32)], [X(62), Y(32)]);
@@ -255,7 +270,17 @@ export class Level {
     Hg('lustre', [145, 42], [100, 68], [137, 82], [217, 82], [298, 14], [X(110), Y(26)], [X(55), Y(26)], [X(25), Y(23)]);
     Hg('raizes', [155, 72], [175, 72], [95, 84], [118, 84], [181, 84], [196, 84], [X(76), Y(26)], [X(92), Y(26)]);
     Hg('trapo', [128, 42], [139, 67], [229, 82], [106, 68], [X(45), Y(26)], [X(106), Y(26)], [302, 14]);
-    this.water = [[174, 199, 97 * TILE + 7]];
+    this.water.push([174, 199, 97 * TILE + 7]);
+    // adereços antigos do alto do campanário, da ponte e das construções novas saem; entram os do Pedro
+    const fora = (p) => (p.x >= 263 * TILE && p.x < 470 * TILE && p.y <= TOP * TILE + 1 && p.type !== 'column') || (p.x > 80.6 * TILE && p.x < 88 * TILE && p.y === G * TILE) || (p.x < 14 * TILE && p.y === G * TILE) || (p.x > 28.6 * TILE && p.x < 37 * TILE && p.y === G * TILE);
+    this.props = this.props.filter((p) => !fora(p));
+    this.prop('ponte', 84, G, { dy: 34 }); this.prop('torre', 33, G); this.prop('ruinas2', 8, G); this.prop('estatua', 29, G);
+    const S1 = (t, ...xs) => { for (const q of xs) { const [x, y, e] = Array.isArray(q) ? q : [q, TOP]; this.prop(t, x, y, e || {}); } };
+    S1('column', [275, TOP, { tall: 1 }], [285, TOP, { tall: 1 }], [307, TOP, { tall: 1 }]); S1('torch', [275, 19], [285, 19], [307, 19]);
+    S1('estatua', 278, 299); S1('altar', [292, 19]); S1('velas', [287.5, 20], [296.5, 20]); S1('desabe', 309); S1('cabeca', 316); S1('entulho', 320);
+    S1('lampiao', 326, [376, TOP, { flip: 1 }]); S1('estatua', 324); S1('torch', [333, 16], [357, 18]);
+    for (const [x, y] of [[339, 19], [351, 19]]) this.prop('estandarte', x, y * TILE / TILE, { top: 1 });
+    S1('estatua', 404, 458); S1('velas', 419, 447); S1('lanca', 410, [439, TOP, { flip: 1 }]); S1('entulho', 389, 469);
     for (let y = 40; y < H - 1; y++) for (let x = 2; x < W - 2; x++) {
       if (!this.isCave(x, y) || this.get(x, y) !== '.' || this.get(x, y - 1) !== '#') continue;
       const h = Math.abs(Math.sin(x * 91.7 + y * 37.3) * 43758.5) % 1;

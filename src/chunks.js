@@ -4,6 +4,7 @@ import { TILE } from './physics.js';
 import { S, r2, canvas } from './hd.js';
 import { img } from './art.js';
 import { VW, VH } from './view.js';
+import { PISO } from './pisometa.js';
 
 const CT = 16, PX = CT * TILE, M = 4, N = (CT + M * 2) * 2;
 export function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -180,9 +181,28 @@ function bake(l, cx, cy) {
     else if (t === 'D') { b.fillStyle = '#0d0e11'; b.fillRect(px, py + 6, TILE, 10); b.drawImage(plank(v % 3, false), px, py, TILE, TILE); } else if (t === 'H' || t === 'M' || t === 'K') b.drawImage(bars(t), px, py, TILE, TILE);
     else if (t === 'G') { b.fillStyle = '#0d0e11'; b.fillRect(px, py, 1, TILE); b.fillRect(px + 15, py, 1, TILE); }
   });
+  // piso: em cada trecho de chão, ponta + meio repetido (preso à grade do mundo) + ponta. Telhados ficam com o acabamento antigo.
+  const topoOk = (tx, ty) => l.get(tx, ty) === '#' && !l.solid(tx, ty - 1) && l.matAt(tx, ty) !== 'telha';
   each((tx, ty, t, px, py) => {
-    if (t === '#' && !l.solid(tx, ty - 1)) b.drawImage(cap(((tx * 7) % 5 + 5) % 5, l.isCave(tx, ty - 1)), px, py - 2, TILE, 20);
+    if (t === '#' && !l.solid(tx, ty - 1) && l.matAt(tx, ty) === 'telha') b.drawImage(cap(((tx * 7) % 5 + 5) % 5, l.isCave(tx, ty - 1)), px, py - 2, TILE, 20);
   });
+  if (img.piso_meio && img.piso_meio.width > 4) {
+    const k = 1 / S, top = PISO.topo * k, alt = PISO.alt * k, ew = PISO.esq * k, mw = PISO.meio * k, dw = PISO.dir * k;
+    for (let ty = y0 - 1; ty <= y0 + CT + 3; ty++) {
+      for (let tx = x0 - 3; tx <= x0 + CT + 2; tx++) {
+        if (!topoOk(tx, ty) || (topoOk(tx - 1, ty) && tx > x0 - 3)) continue;
+        let s = tx; while (topoOk(s - 1, ty)) s--; // trecho que vem do pedaço anterior também entra
+        let e = tx; while (topoOk(e + 1, ty)) e++;
+        const ax = s * TILE, bx = (e + 1) * TILE, y = ty * TILE - top, ab = !l.solid(s - 1, ty), fb = !l.solid(e + 1, ty);
+        b.save(); b.beginPath(); b.rect(ax + (ab ? ew * 0.5 : 0), y - 4, bx - ax - (ab ? ew * 0.5 : 0) - (fb ? dw * 0.5 : 0), alt + 8); b.clip();
+        for (let x = Math.floor(Math.max(ax, (x0 - 6) * TILE) / mw) * mw; x < Math.min(bx, (x0 + CT + 6) * TILE); x += mw) b.drawImage(img.piso_meio, x, y, mw, alt);
+        b.restore();
+        if (ab) b.drawImage(img.piso_esq, ax - ew * 0.5, y, ew, alt);
+        if (fb) b.drawImage(img.piso_dir, bx - dw * 0.5, y, dw, alt);
+        tx = e;
+      }
+    }
+  }
   c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bc, 0, 0);
   return cv;
 }

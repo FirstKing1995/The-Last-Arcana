@@ -17,7 +17,7 @@ export function fogos(level) {
   if (level.fogos) return level.fogos;
   const out = [];
   for (const p of level.props) for (const [dx, dy, r, col, a] of FOGOS[p.type] || []) out.push({ x: p.x + (p.flip ? -dx : dx), y: p.y + dy, r, col, a, t: p.type, s: hash(p.x) * 10 });
-  for (const s of level.spawns) if (s.type === 'shrine') out.push({ x: s.x, y: s.y - 18, r: 66, col: '#e0783a', a: 0.78, t: 'pira', s: hash(s.x) * 10 });
+  for (const s of level.spawns) if (s.type === 'shrine') out.push({ x: s.x, y: s.y - 24, r: 66, col: '#5a8cff', a: 0.8, t: 'pira', s: hash(s.x) * 10 });
   return (level.fogos = out);
 }
 
@@ -52,7 +52,7 @@ export function capim(ctx, world, cam, time) {
   const at = [world.player, ...world.mobs.filter((m) => !m.dead && Math.abs(m.cx() - world.player.cx()) < 260)];
   const vento = Math.sin(time * 0.7) * 0.5 + Math.sin(time * 1.9) * 0.25;
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-    if (l.get(tx, ty) !== '#' || l.solid(tx, ty - 1) || l.isCave(tx, ty - 1) || l.matAt(tx, ty) === 'telha') continue;
+    if (l.get(tx, ty) !== '#' || l.solid(tx, ty - 1) || l.isCave(tx, ty - 1) || l.matAt(tx, ty) === 'telha' || (tx > 262 && ty <= 22)) continue;
     const h = hash(tx * 3.7 + ty);
     if (h < 0.42) continue;
     const n = h > 0.82 ? 6 : 3, gy = ty * TILE - cam.y;

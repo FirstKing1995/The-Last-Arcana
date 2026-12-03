@@ -21,7 +21,8 @@
 - **Cinzel**, **Alegreya Sans** e **Silkscreen** (Google Fonts, licença OFL).
 
 ## Restante
-- **Asmog, Braseiro Oco e Rasteja-Fumaça**: desenhos do Pedro (02/12); as poses foram geradas no Google Gemini a partir da arte dele e montadas por `tools/montar_ia.py`.
+- **Atualização 3 do Pedro (03/12)**: piso, estátuas, estátuas de fogo, tocha, alavanca, lustre, braseiro de cura, ponte, ruínas, torre de vigia, Guardião das Memórias, grande sino, ícone do Último Badalo, molduras do HUD e fundo da Fundação do Santuário são artes dele, recortadas por `tools/pedro3.py`. O martelo na mão do Errante foi modelado em 3D seguindo o desenho dele.
+- **Asgmor, Braseiro Oco e Rasteja-Fumaça**: desenhos do Pedro (02/12); as poses foram geradas no Google Gemini a partir da arte dele e montadas por `tools/montar_ia.py`.
 - **Morren, a barraca, a ferraria, a relíquia, os ícones das armas, a carta de O Louco e os fundos do alto do campanário**: artes do Pedro, usadas direto (só o fundo foi recortado).
 - **Cinzeiro Trôpego**: desenho próprio no Google Gemini, com a mecânica pedida pelo Pedro (vive dentro do sino e solta bolas rasteiras); a referência que ele mandou é de outro jogo e serviu só como ideia.
 - Efeitos visuais, iluminação, parte dos tiles e os sons de reserva são gerados por código no próprio jogo.

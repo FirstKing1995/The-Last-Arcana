@@ -39,7 +39,7 @@ function posiciona() {
   }
   const r = 33 * u * cfg.tam; base.style.width = base.style.height = r + 'px'; base.style.opacity = cfg.opac;
   if (!base.dataset.ativo) descansa();
-  TOPO.forEach(([id], i) => { const b = bt[id], t = 10.5 * u; b.style.width = b.style.height = t + 'px'; b.style.left = `calc(100% - var(--sr) - ${(31 + i * 12.5) * u + (cfg.minimapa ? 2 : -26) * u}px)`; b.style.top = `calc(var(--st) + ${8 * u}px)`; b.style.opacity = cfg.opac; });
+  TOPO.forEach(([id], i) => { const b = bt[id], t = 10.5 * u; b.style.width = b.style.height = t + 'px'; b.style.left = `calc(100% - var(--sr) - ${(56 + i * 12.5) * u}px)`; b.style.top = `calc(var(--st) + ${7 * u}px)`; b.style.opacity = cfg.opac; });
 }
 function descansa() { const u = U(); base.style.left = `calc(var(--sl) + ${25 * u}px)`; base.style.top = `calc(100% - var(--sb) - ${27 * u}px)`; base.classList.add('solto'); }
 

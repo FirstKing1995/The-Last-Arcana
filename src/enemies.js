@@ -13,6 +13,7 @@ export class Mob {
     this.spawnX = x; this.spawnY = y;
     this.summoned = !!opts.summoned;
     this.patrol = opts.patrol || null; // [xA, xB] em px
+    this.limite = world.level.ponteX && x > world.level.ponteX ? world.level.ponteX : 0; // não cruzam a ponte
     this.reset();
   }
   reset() {
@@ -28,6 +29,13 @@ export class Mob {
     const d = MOBS[this.type], f = this.def && this.def.hp ? this.hp / this.def.hp : 1;
     this.def = !this.hard ? d : { ...d, name: d.name + ' Endurecido', hp: Math.round(d.hp * ELITE.hp), dmg: Math.round(d.dmg * ELITE.dmg), posture: Math.round(d.posture * ELITE.posture), speed: d.speed * 1.15, coins: d.coins * ELITE.coins, w: Math.round(d.w * 1.15), h: Math.round(d.h * 1.15) };
     if (this.hp !== undefined && !this.dead) this.hp = Math.max(1, Math.round(this.def.hp * f));
+  }
+  // atordoado pela onda sísmica: para tudo, interrompe o golpe; chefes e mini-chefes só perdem postura
+  atordoa(seg) {
+    if (this.dead) return;
+    if (this.isBoss || this.isElite) { this.posture += 50 * seg; this.postureCd = 2; if (this.posture >= this.def.posture && this.state !== 'broken') this.set('broken'); return; }
+    if (this.state === 'broken') return;
+    this.state = 'stun'; this.t = 0; this.stunDur = seg; this.vx = 0;
   }
   alive() { return !this.dead; }
   cx() { return this.x + this.w / 2; }
@@ -149,12 +157,14 @@ export class Mob {
       return false;
     }
     if (this.state === 'recoil') { this.vx *= 0.88; if (this.t > 0.65) this.set('idle'); return false; }
+    if (this.state === 'stun') { this.vx *= 0.85; if (this.t > this.stunDur) this.set('idle'); return false; }
     return true;
   }
 
   physics(dt) {
     this.vy = Math.min(this.vy + GRAVITY * dt, 560);
     moveBody(this, this.world.level, dt);
+    if (this.limite && this.x < this.limite) { this.x = this.limite; this.vx = Math.max(0, this.vx); }
   }
 
   // Evita cair de bordas quando não está sendo empurrado

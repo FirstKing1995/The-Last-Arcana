@@ -10,6 +10,7 @@ import { HERBS } from './data.js';
 import { caveMask } from './chunks.js';
 import { fogos, cintila, pendulo, pano, capim, pegadas, sombra, agua } from './vida.js';
 import { cfg, Q } from './config.js';
+import { CENA } from './cenameta.js';
 
 // ---------- luzes (brilho aditivo) ----------
 const glowCache = new Map();
@@ -40,7 +41,7 @@ const PIECE = { column: (p) => (p.broken ? 'colunaq' : 'coluna'), fallenbell: ()
 const HANG = { gaiola: 1, sinao: 1, lanterna: 1 };
 const PANO = { estandarte: 1.6, trapo: 2 };
 function drawProp(ctx, pr, cam, time, world) {
-  const x = pr.x - cam.x, y = pr.y - cam.y;
+  const x = pr.x - cam.x, y = pr.y - cam.y + (pr.dy || 0);
   if (x < -130 || x > VW + 130 || y < -60 || y > VH + 220) return;
   const nm = PIECE[pr.type] ? PIECE[pr.type](pr) : pr.type;
   if (has(nm)) {
@@ -56,7 +57,7 @@ function drawProp(ctx, pr, cam, time, world) {
     if (pr.type === 'column' && pr.tall) { piece(ctx, 'coluna', x, y, { ...o, sy: 1.9, sx: 1.15 }); return; }
     if (pr.type === 'bigbell') { const sw = Math.sin(time * 0.8) * 0.05; ctx.fillStyle = '#17181d'; ctx.fillRect(r2(x) - 1, y - 260, 2, 150); piece(ctx, 'sinao', x, y - 62, { scale: 1.5, rot: sw }); return; }
     if (HANG[nm]) { const h = size(nm)[1]; ctx.save(); ctx.translate(r2(x), r2(y - h)); ctx.rotate(pendulo({ get x() { return pr.x; }, get y() { return pr.y - h; }, get a() { return pr.a; }, set a(v) { pr.a = v; }, get va() { return pr.va; }, set va(v) { pr.va = v; } }, world, time, h)); if (pr.cor === undefined) { let k = 0; const l = world.level, tx = Math.floor(pr.x / TILE); let ty = Math.floor((pr.y - h) / TILE); while (k < 10 && !l.solid(tx, ty - k)) k++; pr.cor = k < 10 ? pr.y - h - (ty - k + 1) * TILE : 0; } if (pr.cor > 0) for (let q = 0; q < pr.cor + 2; q += 3) { ctx.fillStyle = '#0b0a0d'; ctx.fillRect(-1, -q - 3, 2, 3); ctx.fillStyle = q % 6 ? '#5a5c66' : '#3a3c44'; ctx.fillRect(-0.5, -q - 3, 1, 2.5); } piece(ctx, nm, 0, h, o); ctx.restore(); return; }
-    if (nm === 'tocha') { piece(ctx, nm, x, y + 8, { sy: 1 + Math.sin(time * 17 + pr.x) * 0.03 }); flame(ctx, x, y - 12, time + pr.x, 0.7); return; }
+    if (nm === 'tocha') { piece(ctx, nm, x, y + 8, {}); flame(ctx, x, y - 12, time + pr.x, 0.35); return; }
     if (nm === 'lampiao') { piece(ctx, nm, x, y + 1, o); flame(ctx, x + (pr.flip ? 11 : -11), y - 48, time + pr.x, 0.28); return; }
     if (nm === 'arvore') { piece(ctx, nm, x, y + 2, { ...o, rot: Math.sin(time * 0.7 + pr.x) * 0.008 }); return; }
     piece(ctx, nm, x, y + (nm.startsWith('casa') || nm === 'forjaria' ? 2 : 1), o);
@@ -68,11 +69,11 @@ function drawProp(ctx, pr, cam, time, world) {
   blit(ctx, cached(`prop:${pr.type}:${pr.v || 0}${pr.broken ? 'b' : ''}${pr.tall ? 't' : ''}:${i}`, w, h, (c) => rawProp(c, { ...pr, x: 0 }, ox, oy, i * step + 0.01)), x, y, ox, oy);
 }
 // Chama viva em camadas
-export function flame(ctx, x, y, t, k = 1) {
+export function flame(ctx, x, y, t, k = 1, azul = false) {
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 3; i++) {
     const w = (6 - i * 1.7) * k, h = (14 - i * 3.5) * k * (0.85 + 0.15 * Math.sin(t * (13 + i * 4) + i)), sx = Math.sin(t * 9 + i * 2) * 1.2 * k;
-    ctx.fillStyle = ['rgba(200,70,30,0.55)', 'rgba(255,150,60,0.7)', 'rgba(255,235,180,0.9)'][i];
+    ctx.fillStyle = (azul ? ['rgba(40,70,220,0.55)', 'rgba(80,150,255,0.75)', 'rgba(210,235,255,0.9)'] : ['rgba(200,70,30,0.55)', 'rgba(255,150,60,0.7)', 'rgba(255,235,180,0.9)'])[i];
     ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.quadraticCurveTo(x - w * 0.6, y - h * 0.5, x + sx, y - h); ctx.quadraticCurveTo(x + w * 0.6, y - h * 0.5, x + w / 2, y); ctx.fill();
   }
   ctx.globalCompositeOperation = 'source-over';
@@ -252,13 +253,20 @@ function drawInteractable(ctx, it, world, cam, time) {
     return piece(ctx, 'i_' + it.herb, x, y + 1 + Math.sin(time * 2 + it.x) * 0.4, { scale: 0.85 });
   }
   if (it.type === 'shrine') {
-    if (Math.random() < 0.35) world.fx.parts.push({ x: it.x + (Math.random() - 0.5) * 14, y: it.y - 20, vx: (Math.random() - 0.5) * 10, vy: -26 - Math.random() * 20, life: 1.2, max: 1.2, color: Math.random() < 0.5 ? '#ffb070' : '#ff8040', grav: -6, size: 1, glow: 1 });
-    piece(ctx, 'pira', x, y + 1);
-    for (let i = -1; i <= 1; i++) flame(ctx, x + i * 6, y - 17, time + i * 1.3 + it.x, 1.15 - Math.abs(i) * 0.35);
+    if (Math.random() < 0.35) world.fx.parts.push({ x: it.x + (Math.random() - 0.5) * 12, y: it.y - 30, vx: (Math.random() - 0.5) * 10, vy: -26 - Math.random() * 20, life: 1.2, max: 1.2, color: Math.random() < 0.5 ? '#a8d0ff' : '#5a8cff', grav: -6, size: 1, glow: 1 });
+    piece(ctx, 'braseiro', x, y + 1);
+    for (let i = -1; i <= 1; i++) flame(ctx, x + i * 5, y - 22, time + i * 1.3 + it.x, 0.8 - Math.abs(i) * 0.25, true);
     return;
   }
   if (it.type === 'portal') return rawInteractable(ctx, it, world, r2(x), r2(y), time);
-  if (it.type === 'shrine' && Math.random() < 0.25) world.fx.parts.push({ x: it.x + (Math.random() - 0.5) * 8, y: it.y - 22, vx: (Math.random() - 0.5) * 8, vy: -26, life: 1, max: 1, color: Math.random() < 0.5 ? '#ffb070' : '#e17a3d', grav: 0, size: 1 });
+  if (it.type === 'bigbell') {
+    const h = 96, R = (a, b, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(r2(x + a), r2(y + b), w, hh); };
+    for (const s of [-1, 1]) { R(s * 30 - 3, -h, 6, h, '#0c090b'); R(s * 30 - 2, -h, 4, h, '#3a2b23'); R(s * 30 - 2, -h, 1.5, h, '#5a4433'); R(s * 30 - 7, -2, 14, 2, '#24201f'); }
+    R(-38, -h - 6, 76, 7, '#0c090b'); R(-37, -h - 5, 74, 5, '#4a372b'); R(-37, -h - 5, 74, 1.5, '#6a5040');
+    it.a = it.a || 0; it.va = it.va || 0; it.va += (-it.a * 18 - it.va * 1.2) / 60; it.a += it.va / 60;
+    const [, , , ph] = CENA.sinoboss; ctx.save(); ctx.translate(r2(x), r2(y - h)); ctx.rotate(it.a * 0.35); piece(ctx, 'sinoboss', 0, ph / S, {}); ctx.restore();
+    return;
+  }
   const on = it.type === 'lever' ? world.leverOn(it.id) : it.type === 'chest' ? !!world.flags.chests[it.id] : it.type === 'vent' ? it.phase : it.state;
   const n = { shrine: 10, herb: 8, falsebell: 8, stone: 6 }[it.type] || 1, i = Math.floor(time * (it.type === 'shrine' ? 12 : 5) + it.x) % n;
   const s = cached(`it:${it.type}:${it.herb || ''}:${on}:${i}`, 60, 150, (c) => rawInteractable(c, { ...it, x: 0 }, world, 30, 44, i * 0.2, on));
@@ -356,6 +364,7 @@ function lights(ctx, world, cam, time) {
     if (pr.type === 'bellpost') L(pr.x + 13, pr.y - 30, 10, '#b65a2b', 0.25);
     if (pr.type === 'entulho' || pr.type === 'desabe') L(pr.x, pr.y - 5, 12, '#b0602a', 0.12);
   }
+  for (const a of world.traps) { const k = a.luz(); if (k) L(a.x + a.dir * (20 + a.alcance * 0.4), a.y - a.boca, 30 + a.alcance * 0.5, '#ff8a40', k); }
   const p = world.player;
   L(p.cx() + (p.facing > 0 ? 4 : -4), p.y + p.h - 23, 6, '#c8383a', 0.3 + Math.sin(time * 4) * 0.1);
   L(p.cx(), p.cy(), 62, '#6a6676', world.inCave ? 0.5 : 0.12, 1);
@@ -469,6 +478,7 @@ export function renderWorld(ctx, world, time, dt) {
   if (!underground) ashFall(ctx, cam, time, world, 0);
   drawTiles(ctx, world, cam, time);
   for (const pr of world.level.props) drawProp(ctx, pr, cam, time, world);
+  for (const a of world.traps) a.draw(ctx, cam, time);
   if (!underground) pegadas(ctx, world, cam);
   if (Q.nivel > 0) capim(ctx, world, cam, time);
   for (const it of world.interactables) { if (it.type === 'elion' || it.type === 'morren' || it.type === 'ysara') if (Math.abs(it.x - cam.x - VW / 2) < VW) sombra(ctx, world.level, it.x, it.y, 11, cam); drawInteractable(ctx, it, world, cam, time); }

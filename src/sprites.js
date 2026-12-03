@@ -72,6 +72,7 @@ export function drawMob(ctx, m, sx, sy, time) {
     ctx.fillStyle = '#ffd27a'; ctx.fillRect(x, y + 2, w * Math.min(1, m.posture / m.def.posture), 0.5);
   }
   if (m.isBroken()) brokenMark(ctx, sx, sy - m.h - 16, time);
+  if (m.state === 'stun') for (let i = 0; i < 3; i++) { const a = time * 6 + i * 2.09, x = sx + Math.cos(a) * 8, y = sy - m.h - 6 + Math.sin(a) * 2.5; ctx.fillStyle = '#0a090c'; ctx.fillRect(r2(x) - 1.5, r2(y) - 1.5, 3, 3); ctx.fillStyle = '#ffe08a'; ctx.fillRect(r2(x) - 1, r2(y) - 0.5, 2, 1); ctx.fillRect(r2(x) - 0.5, r2(y) - 1, 1, 2); }
 }
 
 export function brokenMark(ctx, x, y, time) {
@@ -90,7 +91,7 @@ function breathe(ctx, name, x, y, flip, time, cut) {
   ctx.drawImage(img.atlas, sx, sy, w, cut + (up ? 1 : 0), ox * k, oy * k - up, w * k, (cut + (up ? 1 : 0)) * k);
   ctx.restore();
 }
-export function drawNPC(ctx, sx, sy, time) { breathe(ctx, 'm_elion_0', sx, sy, true, time, 44); }
+export function drawNPC(ctx, sx, sy, time) { breathe(ctx, 'm_elion_0', sx, sy, false, time, Math.round(CENA.m_elion_0[3] * 0.55)); }
 export function drawMorren(ctx, sx, sy, time) { breathe(ctx, 'm_morren_0', sx, sy, false, time + 1.3, Math.round(CENA.m_morren_0[3] * 0.58)); }
 export function drawYsara(ctx, sx, sy, time) {
   // ciclo de 2,4 s: prepara, bate três vezes, descansa

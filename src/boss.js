@@ -115,7 +115,7 @@ export class Asgmor extends Mob {
     if (!this.dead && (this.state === 'recover' || this.state === 'float') && this.hits >= (this.phase === 2 ? 3 : 4)) { this.hits = 0; this.set(Math.random() < 0.5 ? 'spinWind' : 'retreat'); }
     if (!this.dead && this.phase === 1 && this.hp <= this.def.hp / 2) {
       this.phase = 2; this.set('phaseShift'); this.vx = 0; sfx.roar();
-      this.world.banner = { text: 'O sino grita', sub: 'Asmog entra em fúria', t: 0, dur: 2.2, small: true };
+      this.world.banner = { text: 'O sino grita', sub: 'Asgmor entra em fúria', t: 0, dur: 2.2, small: true };
     }
     return r;
   }

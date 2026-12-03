@@ -23,6 +23,7 @@ export class FX {
   }
   // o corpo se desfaz em cinza que sobe
   ashes(x, y, w, h) { for (let i = 0; i < 34; i++) this.parts.push({ x: x + Math.random() * w, y: y + Math.random() * h, vx: (Math.random() - 0.5) * 24, vy: -10 - Math.random() * 46, life: 0.7 + Math.random() * 0.9, max: 1.5, color: Math.random() < 0.28 ? '#ff8a40' : Math.random() < 0.5 ? '#6a6662' : '#a8a29c', grav: -18, size: Math.random() < 0.4 ? 1 : 0.5, sway: 1 }); }
+  rachar(x, y, r) { this.vis.push({ k: 'racha', x, y, r, t: 0, d: 1.6, s: Math.random() * 10 }); }
   ring(x, y, color, r) { this.vis.push({ k: 'ring', x, y, color, r, t: 0, d: 0.28 }); }
   shockRing(x, y) { this.vis.push({ k: 'shock', x, y, t: 0, d: 0.3 }); }
   charge(x, y, color) { const a = Math.random() * 6.28, r = 16 + Math.random() * 10; this.parts.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * r * 4, vy: -Math.sin(a) * r * 4, life: 0.22, max: 0.22, color, grav: 0, size: 1, glow: 1 }); }
@@ -39,6 +40,12 @@ export class FX {
       if (v.k === 'puff') {
         ctx.globalAlpha = 0.55 * (1 - q); ctx.fillStyle = q < 0.4 ? '#c8ccd4' : '#8a8f9a';
         const r = v.r * (0.7 + q * 1.1); ctx.fillRect(r2(x - r), r2(y - r * 0.7), r2(r * 2), r2(r * 1.4)); ctx.fillRect(r2(x - r * 0.6), r2(y - r), r2(r * 1.2), r2(r * 2));
+        continue;
+      }
+      if (v.k === 'racha') {
+        ctx.globalAlpha = Math.min(1, (1 - q) * 2); ctx.fillStyle = '#0a0809';
+        for (let i = 0; i < 9; i++) { const a = (i / 9 - 0.5) * 3.2, l = v.r * (0.5 + 0.5 * Math.sin(v.s + i * 3.7) ** 2); for (let k = 0; k < l; k += 1.5) ctx.fillRect(r2(x + Math.sin(a) * k), r2(y - 1 + Math.abs(Math.cos(a)) * k * 0.08), 1, 1); }
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, 0.6 - q * 2); ctx.fillStyle = '#ffb060'; ctx.fillRect(r2(x - v.r * 0.4), r2(y - 1), v.r * 0.8, 1); ctx.globalCompositeOperation = 'source-over';
         continue;
       }
       if (v.k === 'smoke') { const r = v.r * (1 + q * 2.6); ctx.globalAlpha = 0.2 * Math.sin(Math.min(1, q * 1.2) * Math.PI); ctx.fillStyle = q < 0.3 ? '#5a5458' : '#8a868c'; ctx.beginPath(); ctx.arc(r2(x), r2(y), r, 0, 6.2832); ctx.fill(); continue; }
@@ -232,5 +239,32 @@ export class AshPatch {
     for (let i = 0; i < 7; i++) { const px = x + ((i * 37 % 14) / 14 - 0.5) * R * 1.7, h = (arming ? 5 : 2) * (0.6 + 0.4 * Math.sin(this.t * 18 + i * 2)); ctx.globalAlpha = arming ? 0.8 : 0.4; ctx.fillRect(r2(px), r2(y - h), 1, r2(h)); }
     if (arming) { const g = ctx.createLinearGradient(0, y - 34, 0, y); g.addColorStop(0, 'rgba(255,110,40,0)'); g.addColorStop(1, `rgba(255,120,50,${0.35 * pulse})`); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(x - R * 0.8, y - 34, R * 1.6, 34); }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+// Onda sísmica do Último Badalo: corre pelo chão, fere e atordoa cada inimigo uma vez; para em parede ou beirada
+export class OndaSismica {
+  constructor(x, y, dir, dmg, o) { Object.assign(this, { x, y, dir, dmg, dist: 120, vel: 260, stun: 1, h: 12, andou: 0, hit: new Set(), dono: 'player' }, o); this.x0 = x; }
+  update(dt, w) {
+    const d = this.vel * dt; this.x += d * this.dir; this.andou += d;
+    const tx = Math.floor(this.x / TILE);
+    if (this.andou > this.dist || w.level.solid(tx, Math.floor((this.y - 6) / TILE)) || !(w.level.solid(tx, Math.floor((this.y + 2) / TILE)) || w.level.oneway(tx, Math.floor((this.y + 2) / TILE)))) { this.dead = true; return; }
+    if (Math.random() < 0.8) w.fx.parts.push({ x: this.x, y: this.y - 1, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 90, life: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#5a5450' : '#8a827a', grav: 380, size: Math.random() < 0.5 ? 2 : 1 });
+    if (Math.random() < 0.25) w.fx.rachar(this.x, this.y, 6);
+    const caixa = { x: this.x - 8, y: this.y - this.h, w: 16, h: this.h };
+    for (const e of w.targets()) {
+      if (this.hit.has(e) || !e.alive() || !overlap(caixa, e.hurtbox())) continue;
+      this.hit.add(e); e.takeDamage(this.dmg, 40, this.dir, { kind: 'heavy', world: w }); if (e.atordoa) e.atordoa(this.stun);
+    }
+    w.breakTiles(caixa, 'light');
+  }
+  draw(ctx, cam) {
+    const x = this.x - cam.x, y = this.y - cam.y, k = 1 - this.andou / this.dist;
+    for (let i = 0; i < 5; i++) {
+      const bx = x - this.dir * i * 4, hh = this.h * (1 - i * 0.16) * (0.75 + 0.35 * Math.sin(this.andou * 0.4 + i * 1.7)) * (0.4 + 0.6 * k);
+      ctx.fillStyle = '#0c0a0b'; ctx.beginPath(); ctx.moveTo(bx - 4, y); ctx.lineTo(bx - 1, y - hh); ctx.lineTo(bx + 2, y - hh * 0.7); ctx.lineTo(bx + 4, y); ctx.fill();
+      ctx.fillStyle = i % 2 ? '#5a5450' : '#78706a'; ctx.beginPath(); ctx.moveTo(bx - 3, y); ctx.lineTo(bx - 1, y - hh + 1); ctx.lineTo(bx + 1.5, y - hh * 0.7 + 1); ctx.lineTo(bx + 3, y); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * k; ctx.fillStyle = '#ffb060'; ctx.fillRect(r2(x - 6), r2(y - 1), 12, 1); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
 }

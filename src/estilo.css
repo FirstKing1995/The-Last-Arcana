@@ -215,3 +215,26 @@ body.touch .bt-cheia.mostra { display: block; }
 #menu .cel img, #menu .det .fig img, #hud .slot img, #menu .tab i img { width: auto !important; height: auto !important; max-width: 64%; max-height: 64%; object-fit: contain; }
 #menu .tab i img { max-width: 100%; max-height: 100%; }
 #menu .cel { overflow: hidden; }
+
+/* ---- HUD do Pedro (03/12): vida e fôlego à esquerda; ECO e Arcano à direita ---- */
+#hud .vital2, #hud .eco2 { position: absolute; top: calc(.35em + var(--st)); filter: drop-shadow(0 .25em .4em rgba(0,0,0,.7)); }
+#hud .vital2 { left: calc(.5em + var(--sl)); width: 16.5em; aspect-ratio: 1038 / 380; }
+#hud .eco2 { right: calc(.5em + var(--sr)); width: 14.5em; aspect-ratio: 1063 / 349; }
+#hud .mold { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#hud .vital2 .ret { position: absolute; left: 6.9%; top: 34%; width: 18.6%; height: 50.6%; border-radius: 50%; overflow: hidden; background: #0d0a0e; }
+#hud .vital2 .ret img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+#hud .vital2 .barra, #hud .eco2 .barra { position: absolute; clip-path: none; border: 0; box-shadow: inset 0 .1em .2em rgba(0,0,0,.7); background: #1a0d0c; }
+#hud .vital2 .vida { left: 26.8%; top: 41%; width: 48.6%; height: 8.6%; }
+#hud .vital2 .vigor { left: 26.8%; top: 53.6%; width: 39.2%; height: 7.6%; }
+#hud .vital2 .sub { position: absolute; left: 29%; top: 80%; }
+#hud .eco2 .foco { left: 9.6%; top: 44.5%; width: 55.6%; height: 10.6%; }
+#hud .eco2 .foco i { background: linear-gradient(180deg, #d8f0f2, #7ab8c2 45%, #3f7480); }
+#hud .eco2 .rot { position: absolute; left: 10.5%; top: 60%; font: .58em var(--px); color: #e8d2a8; text-shadow: 0 1px 0 #000; letter-spacing: .1em; }
+#hud .eco2 .arc { position: absolute; left: 74.4%; top: 15.5%; width: 22.4%; height: 68.5%; border-radius: 50%; overflow: hidden; background: #120d10; }
+#hud .eco2 .arc img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+#hud .eco2 .arc.vazio img { filter: grayscale(1) brightness(.35); }
+#hud .eco2 .arc .cd { position: absolute; inset: 0; background: conic-gradient(rgba(4,3,6,.8) calc(var(--c, 0) * 1turn), transparent 0); display: none; }
+#hud .mini { top: calc(5.6em + var(--st)); }
+body.touch #hud .mini { width: 6.6em; height: 4.2em; }
+.falando #hud .vital2, .falando #hud .eco2 { opacity: 0; }
+#hud .vital2, #hud .eco2 { transition: opacity .2s; }

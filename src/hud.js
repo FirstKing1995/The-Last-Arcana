@@ -22,11 +22,11 @@ export function pecaURL(nome, corte) {
   return (urls[k] = c.toDataURL());
 }
 // armas e relíquia têm versão grande (desenhos do Pedro) para a interface
-const GRANDE = { i_fio: 'fio', i_lanca: 'lanca', i_machado: 'machado', i_agulhas: 'agulhas', i_cinza: 'reliquia' };
+const GRANDE = { i_badalo: 'badalo', i_fio: 'fio', i_lanca: 'lanca', i_machado: 'machado', i_agulhas: 'agulhas', i_cinza: 'reliquia' };
 export const peca = (nome) => GRANDE[nome] ? `<img class="px" alt="" src="assets/ui/arma_${GRANDE[nome]}.webp">` : `<img class="px" alt="" src="${pecaURL(nome)}">`;
 export const cantos = '<i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>';
 
-const RETRATO = { Elion: ['m_elion_0', 40], Morren: ['m_morren_0', 70], Ysara: ['m_ysara_0', 42], Baú: ['bauaberto', 56], 'Baú secreto': ['bauaberto', 56], Inscrição: ['pedra', 50], Mirante: ['pedra', 50], Portão: ['grade', 100], Comporta: ['engrenagem', 110], Memória: ['i_fragmento', 30], 'Porta de Asgmor': ['m_asg_0', 60], 'Arcano Maior': ['m_asg_14', 60], 'Eco de Asgmor': ['m_asg_0', 60], 'Arma-signatura': ['i_ruptura', 32], Relíquia: ['i_cinza', 30], Material: ['i_fragmento', 30] };
+const RETRATO = { Elion: ['m_elion_0', 60], Morren: ['m_morren_0', 70], Ysara: ['m_ysara_0', 42], Baú: ['bauaberto', 56], 'Baú secreto': ['bauaberto', 56], Inscrição: ['pedra', 50], Mirante: ['pedra', 50], Portão: ['grade', 100], Comporta: ['engrenagem', 110], Memória: ['i_fragmento', 30], 'Porta de Asgmor': ['m_asg_0', 60], 'Arcano Maior': ['m_asg_14', 60], 'Eco de Asgmor': ['m_asg_0', 60], 'Arma-signatura': ['i_ruptura', 32], Relíquia: ['i_cinza', 30], Material: ['i_fragmento', 30] };
 const ACAO = { shrine: ['descansar', 'Descansar'], elion: ['falar', 'Conversar'], chest: ['mao', 'Abrir'], stone: ['falar', 'Ler'], sign: ['falar', 'Examinar'], morren: ['bolsa', 'Comércio'], ysara: ['pesado', 'Forja'], herb: ['mao', 'Colher'], lever: ['alavanca', 'Puxar'], bigbell: ['mao', 'Tocar o sino'], portal: ['mao', 'Voltar a Cinzeiral'] };
 // O que o jogador pode fazer agora: usado pela dica no teclado e pelo botão no celular
 export function acaoAtual(world) {
@@ -47,9 +47,10 @@ const larg = (k, e, v) => set(k, Math.round(Math.max(0, Math.min(1, v)) * 500) /
 export function setupHUD() {
   R = el('div'); R.id = 'hud';
   R.innerHTML = `
-  <div class="vital"><div class="medalha"><img class="px" alt="" src="assets/ui/emblema.webp"></div><div class="barras">
-    <div class="barra vida"><b></b><i class="cura"></i><i class="v"></i></div><div class="barra vigor"><i></i></div><div class="barra foco"><i></i></div>
-    <div class="sub"><span class="moedas">0</span><span class="buffs"></span></div></div></div>
+  <div class="vital2"><img class="mold" alt="" src="assets/ui/hud_vida.webp"><div class="ret"><img alt="" src="assets/ui/rosto.webp"></div>
+    <div class="barra vida"><b></b><i class="cura"></i><i class="v"></i></div><div class="barra vigor"><i></i></div>
+    <div class="sub"><span class="moedas">0</span><span class="buffs"></span></div></div>
+  <div class="eco2"><img class="mold" alt="" src="assets/ui/hud_eco.webp"><div class="barra foco"><i></i></div><span class="rot">ECO</span><div class="arc"><img alt="" src="assets/ui/louco.webp"><div class="cd"></div></div></div>
   <div class="mini"><canvas width="114" height="75"></canvas><span></span></div>
   <div class="barraskill">
     <div class="slot" data-s="pocao"><div class="tipos">${POTION_IDS.map((k) => `<i style="background:${POTIONS[k].color};color:${POTIONS[k].color}"></i>`).join('')}</div><div class="fig"></div><div class="cd"></div><u></u><kbd>Q</kbd></div>
@@ -62,7 +63,7 @@ export function setupHUD() {
   <div class="fala painel">${cantos}<div class="ret"></div><h4></h4><p></p><em></em></div>`;
   document.body.appendChild(R);
   const q = (s) => R.querySelector(s);
-  Object.assign(E, { vida: q('.vida'), vv: q('.vida .v'), vg: q('.vida b'), vc: q('.vida .cura'), vigor: q('.vigor'), vi: q('.vigor i'), fi: q('.foco i'), moedas: q('.moedas'), buffs: q('.buffs'), mini: q('.mini'), mc: q('.mini canvas'), mt: q('.mini span'), chefe: q('.chefe'), cn: q('.chefe .nome'), cb: q('.chefe .barra b'), ci: q('.chefe .barra i'), cp: q('.chefe .post i'), sala: q('.sala'), avisos: q('.avisos'), faixa: q('.faixa'), fh: q('.faixa h3'), fp: q('.faixa p'), dica: q('.dica'), dt: q('.dica span'), fala: q('.fala'), fr: q('.fala .ret'), fn: q('.fala h4'), ft: q('.fala p'), tipos: [...R.querySelectorAll('.tipos i')] });
+  Object.assign(E, { vida: q('.vida'), vv: q('.vida .v'), vg: q('.vida b'), vc: q('.vida .cura'), vigor: q('.vigor'), vi: q('.vigor i'), fi: q('.foco i'), moedas: q('.moedas'), buffs: q('.buffs'), mini: q('.mini'), mc: q('.mini canvas'), mt: q('.mini span'), chefe: q('.chefe'), cn: q('.chefe .nome'), cb: q('.chefe .barra b'), ci: q('.chefe .barra i'), cp: q('.chefe .post i'), sala: q('.sala'), avisos: q('.avisos'), faixa: q('.faixa'), fh: q('.faixa h3'), fp: q('.faixa p'), dica: q('.dica'), dt: q('.dica span'), fala: q('.fala'), fr: q('.fala .ret'), fn: q('.fala h4'), ft: q('.fala p'), tipos: [...R.querySelectorAll('.tipos i')], arc: q('.eco2 .arc'), arcd: q('.eco2 .arc .cd') });
   for (const s of R.querySelectorAll('.slot')) E['s_' + s.dataset.s] = { e: s, f: s.querySelector('.fig'), cd: s.querySelector('.cd'), n: s.querySelector('u') };
   // .fig precisa ocupar a célula
   for (const f of R.querySelectorAll('.slot .fig')) f.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center';
@@ -89,6 +90,10 @@ export function hudUpdate(world, dt) {
   set('vb', hp < 0.28 && !p.dead, (v) => E.vida.classList.toggle('baixo', v));
   larg('vi', E.vi, p.vigor / p.maxVigor); larg('fi', E.fi, p.foco / p.maxFoco);
   set('vib', p.vigor < 18, (v) => E.vigor.classList.toggle('baixo', v));
+  // Arcano ativo no aro de runas: carta acesa e recarga girando
+  const aa = p.activeArcanum(), cda = aa ? Math.round(((p.cooldowns[aa] || 0) / ARCANA[aa].abilities[0].cd) * 60) / 60 : 0;
+  set('aa', aa || '', (v) => E.arc.classList.toggle('vazio', !v));
+  set('aacd', cda, (v) => { E.arcd.style.setProperty('--c', v); E.arcd.style.display = v > 0 ? 'block' : 'none'; });
   set('moedas', pr.coins, (v) => { E.moedas.textContent = v; });
   const bf = [];
   if (p.oil > 0) bf.push(['#ffb070', 'ÓLEO ' + Math.ceil(p.oil)]);

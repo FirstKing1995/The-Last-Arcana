@@ -65,4 +65,13 @@ Os manuais pedem diagnóstico e aprovação antes de alterar o projeto. O dono d
 ## Testes
 
 - `node tools/testar_mapa.mjs` (pasta do projeto): todo spawn no chão, toda sala alcançável com o pulo do jogo, setor D fechado até o mecanismo e volta possível de qualquer ponto testado.
-- `tools/teste_jogo.js` (no console): 39 verificações de deslize, alavancas, save, poções, travessias, kit do chefe, recompensas, morte e mobs.
+- `tools/teste_jogo.js` (no console): 42 verificações, incluindo o sino da arena e a onda do Último Badalo, de deslize, alavancas, save, poções, travessias, kit do chefe, recompensas, morte e mobs.
+
+## Atualização 3 (03/12)
+
+- **Ordem das salas finais**: Fundação do Santuário (faixa de baixo do painel), Acesso dos Arcos (faixa de cima) e Campanário Caído (faixa do meio). É um caminho contínuo, sem carregamento nem teleporte.
+- **Chefe**: não acorda mais ao entrar na arena; acorda quando o Errante toca o grande sino. A porta fecha no mesmo momento.
+- **Armadilhas**: duas estátuas de fogo no Acesso dos Arcos. As flechas de parede e os poços de espinhos do PDF de armadilhas ainda não entraram.
+- **Último Badalo**: só golpes pesados. Os números de cada golpe ficam em `WEAPONS.badalo.golpes` (`src/data.js`).
+- **Ponte**: fica depois de Cinzeiral; monstros que nascem depois dela não passam para o lado das vilas.
+- **HUD**: molduras do Pedro; o recurso Foco passa a aparecer como ECO.

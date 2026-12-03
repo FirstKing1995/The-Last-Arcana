@@ -10,6 +10,7 @@ import { saveProgress, grantWeapon, masteryLevel } from './state.js';
 import { Input } from './input.js';
 import { VW, VH } from './view.js';
 import { vida } from './vida.js';
+import { criaArmadilhas } from './armadilhas.js';
 
 // Nome do comando conforme teclado ou toque
 function k(key, touch) { return Input.touchMode ? touch : key; }
@@ -22,7 +23,7 @@ const ELION_LINES = [
   ['Elion', 'Há muito tempo, Aurelian arrancou as almas luminosas do ciclo do mundo e as prendeu. Os 22 Arcanos se corromperam.'],
   ['Elion', 'O primeiro deles, O Louco, virou Asgmor. Ele dança no Campanário Caído, no alto da torre que você vê ao fundo.'],
   ['Elion', 'A porta da torre ruiu. Quem ainda sobe entra por baixo: nas ruínas há um poço de serviço, coberto por tábuas.'],
-  ['Elion', 'Descanse nas piras. A cinza aprende o seu caminho e o devolve quando você cair.'],
+  ['Elion', 'Descanse nos braseiros de chama azul. A cinza aprende o seu caminho e o devolve quando você cair.'],
   ['Elion', 'E leia os avisos: tudo que ataca aqui anuncia antes. Amarelo pode ser aparado. Vermelho, só evitado.'],
   ['Elion', 'Sob o campanário das ruínas há uma cripta. Dizem que os sinos de lá chamam quem não deveria vir.'],
 ];
@@ -73,6 +74,7 @@ export class World {
     this.checkpoint = prog.checkpoint || { ...this.start, name: 'Cinzeiral' };
     this.player = new Player(this, this.checkpoint.x, this.checkpoint.y);
     this.applyHerbState();
+    this.traps = criaArmadilhas(this.level);
     this.cam = { x: 0, y: 0 };
     this.snapCamera();
   }
@@ -278,7 +280,8 @@ export class World {
       if (it.type === 'falsebell' || it.type === 'vent') continue;
       if (it.type === 'lever' && this.leverOn(it.id)) continue;
       if (it.type === 'sign' && (it.id === 'chefe' ? this.flags.chave : it.id === 'portao' ? this.leverOn('portao') : this.leverOn('mec1') && this.leverOn('mec2'))) continue;
-      if ((it.type === 'bigbell' || it.type === 'portal') && (!this.flags.bossDefeated || this.arenaLocked)) continue;
+      if (it.type === 'portal' && (!this.flags.bossDefeated || this.arenaLocked)) continue;
+      if (it.type === 'bigbell' && (this.arenaLocked || (this.boss.dead && !this.flags.bossDefeated))) continue;
       const d = Math.abs(it.x - p.cx());
       if (d < 22 && Math.abs(it.y - (p.y + p.h)) < 20 && d < bd) { best = it; bd = d; }
     }
@@ -321,6 +324,7 @@ export class World {
           ? ['Portão', 'Barras de ferro fundido. A tranca fica do outro lado: só abre por dentro.']
           : ['Comporta', 'Duas correntes sobem até sinos presos na parede. As duas precisam se mover.']]);
       case 'stone':
+        if (it.id === 'antessala') return this.dialogQueue([['Inscrição', '"O Louco dorme enquanto o grande sino cala. Quem o tocar, que esteja pronto para dançar."']]);
         if (it.id === 'mirante') {
           return this.dialogQueue([
             ['Mirante', 'Daqui se vê o Campanário Caído inteiro: a porta soterrada, a escada externa partida e, no alto, um sino que não para de balançar.'],
@@ -331,7 +335,7 @@ export class World {
           ['Inscrição', '"Aqui o Louco tocava o primeiro sino do mundo. Cada passo dele era um caminho que ainda não existia."'],
           ['Inscrição', '"Quando o sino balançar às costas dele, afaste-se: a cinza responde."'],
         ]);
-      case 'bigbell': return this.startRematch();
+      case 'bigbell': return this.tocaSino();
       case 'portal': return this.returnToCheckpoint(true);
     }
   }
@@ -349,7 +353,7 @@ export class World {
     sfx.rest();
     this.fx.burst(shrine.x, shrine.y - 10, 24, '#ffb070', 50, 1, -40, 2);
     this.toast(`Descansou: ${shrine.name} · progresso salvo`);
-    this.tip('preparo', `Na pira você prepara os frascos: escolha Cura, Defesa ou Dano em ${k('I', 'bolsa')} > Poções.`, 6);
+    this.tip('preparo', `No braseiro você prepara os frascos: escolha Cura, Defesa ou Dano em ${k('I', 'bolsa')} > Poções.`, 6);
     this.save();
   }
 
@@ -448,6 +452,8 @@ export class World {
         lines.push(['Relíquia', `${RELICS.cinza.name}: ${RELICS.cinza.desc}`]);
       } else lines.push(['Relíquia', `A ${RELICS.cinza.name} não se formou (18% por vitória; garantida na 6ª, esta foi a ${pr.relicTries}ª).`]);
     }
+    // Último Badalo: garantido na primeira vitória
+    if (pr.weapons.badalo === undefined) { grantWeapon(pr, 'badalo'); lines.push(['Arma', `ÚLTIMO BADALO. ${WEAPONS.badalo.desc}`]); }
     // Arma-signatura: 35% na 1ª vitória, 15% nas seguintes, +10 p.p. por falha até 75%
     if (pr.weapons.ruptura === undefined) {
       const base = first ? 0.35 : 0.15;
@@ -488,6 +494,14 @@ export class World {
     }
   }
 
+  // O grande sino da arena chama o Asmog (a primeira luta e as revanches)
+  tocaSino() {
+    sfx.crackedBell(); sfx.bell(98, 0.18); this.shake = 6; this.flashScreen = 0.06;
+    const s = this.interactables.find((i) => i.type === 'bigbell'); if (s) { s.va = (s.va || 0) + 3; }
+    if (this.flags.bossDefeated) this.startRematch();
+    this.arenaLocked = true; this.level.setGate(true); this.boss.activate();
+    this.banner = { text: this.boss.isEcho ? 'ECO DE ASGMOR' : 'ASGMOR', sub: 'O Louco corrompido', t: 0, dur: 2.6 };
+  }
   startRematch() {
     sfx.crackedBell();
     this.boss.reset();
@@ -498,6 +512,7 @@ export class World {
   onPlayerDeath() {
     const p = this.player;
     this.resetMobs();
+    for (const a of this.traps) a.reset();
     // a porta reabre após a morte; o chefe volta ao início (ou ao silêncio, se já foi vencido)
     this.boss.reset();
     if (this.flags.bossDefeated) { this.boss.dead = true; this.boss.deathT = 99; this.boss.isEcho = false; }
@@ -617,14 +632,7 @@ export class World {
     if (this.echo) { this.echo.t -= dt; if (this.echo.t <= 0) this.echo = null; }
     this.updateTips();
 
-    const a = this.level.arena;
-    const bossReady = !this.boss.dead && (!this.flags.bossDefeated || this.boss.isEcho);
-    if (bossReady && !this.arenaLocked && p.x > a.trigger && p.y < (a.floor + 1) * TILE && !p.dead) {
-      this.arenaLocked = true;
-      this.level.setGate(true);
-      this.boss.activate();
-      this.banner = { text: this.boss.isEcho ? 'ECO DE ASGMOR' : 'ASGMOR', sub: 'O Louco corrompido', t: 0, dur: 2.6 };
-    }
+    for (const a of this.traps) a.update(dt, this);
 
     this.inCave = this.level.isCave(Math.floor(p.cx() / TILE), Math.floor(p.cy() / TILE));
     const rm = this.level.roomAt(p.cx(), p.y + p.h - 2);

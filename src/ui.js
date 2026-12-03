@@ -159,7 +159,7 @@ function itens(world, tab) {
     const pr = prog.prep;
     for (const id of POTION_IDS) {
       const P = POTIONS[id], other = POTION_IDS.filter((q) => q !== id && pr[q] > 0).sort((a, b) => pr[b] - pr[a])[0], on = prog.potion === id;
-      out.push({ ic: peca('i_' + id), nome: P.name, qtd: p.flasks[id], on, tag: on ? 'SELECIONADA' : '', tipo: `Agora ${p.flasks[id]} · preparo ${pr[id]} de ${p.maxPotions}`, desc: `${P.desc} Recarga de 1,5 s. O novo preparo vale no próximo descanso numa pira. Dano forte interrompe a cura, e o frasco se perde.`, btn: on ? 'Em uso' : 'Selecionar', disabled: on, act: () => { prog.potion = id; sfx.ui(); }, btn2: 'Preparar +1', dis2: !other, act2: () => { pr[other]--; pr[id]++; sfx.ui(); } });
+      out.push({ ic: peca('i_' + id), nome: P.name, qtd: p.flasks[id], on, tag: on ? 'SELECIONADA' : '', tipo: `Agora ${p.flasks[id]} · preparo ${pr[id]} de ${p.maxPotions}`, desc: `${P.desc} Recarga de 1,5 s. O novo preparo vale no próximo descanso num braseiro. Dano forte interrompe a cura, e o frasco se perde.`, btn: on ? 'Em uso' : 'Selecionar', disabled: on, act: () => { prog.potion = id; sfx.ui(); }, btn2: 'Preparar +1', dis2: !other, act2: () => { pr[other]--; pr[id]++; sfx.ui(); } });
     }
   } else if (tab === 'itens') {
     for (const id of Object.keys(ITEMS)) { const it = ITEMS[id], q = prog.quick === id, n = prog.items[id] || 0; out.push({ ic: peca('i_' + id), nome: it.name, qtd: n, off: !n, on: q, tag: q ? 'ITEM RÁPIDO' : '', tipo: `Consumível · máximo ${it.max}`, desc: it.desc, btn: q ? 'Selecionado' : 'Usar como rápido', disabled: q, act: () => { prog.quick = id; sfx.ui(); } }); }
@@ -171,7 +171,7 @@ function itens(world, tab) {
     for (const a of owned) {
       const pts = Math.floor(prog.mastery[a] || 0), lv = masteryLevel(pts), next = MASTERY[lv + 1], f = next ? (pts - MASTERY[lv]) / (next - MASTERY[lv]) : 1;
       out.push({ ic: '<img alt="" src="assets/ui/louco.webp" style="width:80%;height:86%;object-fit:cover">', nome: `${ARCANA[a].name} · ${ARCANA[a].title}`, sub: `Maestria ${GRAU[lv]}`, tipo: `Maestria ${GRAU[lv]}`, desc: MASTERY_DESC[lv], extra: `<p style="margin-top:.7em">${pts}${next ? ' de ' + next : ''} pontos</p><div class="mbar"><i style="width:${Math.round(f * 100)}%"></i></div>` });
-      ARCANA[a].abilities.forEach((ab) => { const ok = lv >= ab.mastery; out.push({ ic: ico(ab.passive ? 'esquiva' : 'espada'), off: !ok, nome: ab.name, sub: ok ? (ab.passive ? 'Passiva' : `${ab.foco} de Foco · ${ab.cd} s`) : `Bloqueada: Maestria ${GRAU[ab.mastery]}`, tipo: ab.passive ? 'Habilidade passiva' : 'Habilidade ativa', desc: ab.desc }); });
+      ARCANA[a].abilities.forEach((ab) => { const ok = lv >= ab.mastery; out.push({ ic: ico(ab.passive ? 'esquiva' : 'espada'), off: !ok, nome: ab.name, sub: ok ? (ab.passive ? 'Passiva' : `${ab.foco} de ECO · ${ab.cd} s`) : `Bloqueada: Maestria ${GRAU[ab.mastery]}`, tipo: ab.passive ? 'Habilidade passiva' : 'Habilidade ativa', desc: ab.desc }); });
     }
     out.push({ ic: ico('falar'), nome: 'Como ganhar maestria', sub: 'Dica', tipo: 'Dica', desc: 'Use o Arcano ativo em combate: derrotar inimigos, aparar, esquivar no instante certo e acertar habilidades. Repetir a mesma ação em sequência rende menos.' });
   } else if (tab === 'comprar') {

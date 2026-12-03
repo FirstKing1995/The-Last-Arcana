@@ -53,6 +53,18 @@ export const WEAPONS = {
     desc: 'Após esquiva perfeita, o próximo golpe deixa cinza que explode depois de 0,8 s.', combo: [110, 110, 150], posture: [20, 20, 36], heavy: [250, 370], reach: 40, speed: 1.02, cost: 1, ash: true,
   },
 };
+// Último Badalo (recompensa do primeiro chefe): só golpes pesados, ondas sísmicas pelo chão que atordoam.
+// golpes: [Impacto Sísmico, Badalada Devastadora, Ruptura Terrestre] — dano, fôlego, preparo, recuperação, onda e atordoamento
+WEAPONS.badalo = {
+  name: 'Último Badalo', cat: 'Martelo pesado', rarity: 'Rara', chance: 0, where: 'Asgmor, O Louco (primeira vitória)',
+  desc: 'Martelo antigo com um sino preso ao topo. Cada golpe acerta o chão e solta uma onda que fere e atordoa. Só tem golpes pesados e gasta muito fôlego.',
+  combo: [240, 320], posture: [40, 60, 90], heavy: [320, 460], reach: 42, speed: 0.72, cost: 0, sismo: true,
+  golpes: [
+    { nome: 'Impacto Sísmico', dmg: 240, folego: 32, prep: 0.42, rec: 0.36, onda: { dist: 120, vel: 260, dmg: 150, stun: 0.9, h: 12 } },
+    { nome: 'Badalada Devastadora', dmg: 320, folego: 42, prep: 0.58, rec: 0.44, onda: { dist: 175, vel: 280, dmg: 210, stun: 1.3, h: 16 } },
+    { nome: 'Ruptura Terrestre', dmg: 460, folego: 58, prep: 0.3, rec: 0.6, onda: { dist: 230, vel: 300, dmg: 290, stun: 1.7, h: 20, dois: true } },
+  ],
+};
 export const UPGRADE = { max: 5, dmgPerLevel: 0.06, coins: [150, 300, 500, 800, 1200], fragments: [0, 0, 1, 2, 3] };
 
 export const ARCANA = {
@@ -78,7 +90,7 @@ export const RELIC_SLOTS = 2; // 2 no início; 3 após a região 8; 4 após a re
 export const ITEMS = {
   bomba: { name: 'Bomba de Fogo', desc: 'Dano 220 em área. Recarga de inventário 12 s. Máximo 3.', price: 120, max: 3 },
   oleo: { name: 'Óleo de Brasa', desc: '45 s: +8% de dano de fogo nos ataques físicos. Máximo 2.', price: 90, max: 2 },
-  selo: { name: 'Selo de Retorno', desc: 'Volta à última pira. Não funciona na arena do chefe.', price: 60, max: 3 },
+  selo: { name: 'Selo de Retorno', desc: 'Volta ao último braseiro. Não funciona na arena do chefe.', price: 60, max: 3 },
 };
 // Flora do Vale das Cinzas (Vol. IV §6) — vendida ao Morren
 export const HERBS = {
